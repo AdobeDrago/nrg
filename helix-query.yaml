@@ -3,6 +3,9 @@ indices:
   default:
     include:
       - /**
+    exclude:
+      # Structured Content entries (FAQ questions) are data for other pages, not pages
+      - /**/faq-entries/**
     target: /query-index.json
     properties:
       title:
@@ -43,6 +46,7 @@ indices:
       - /fragments/**
       - /**/fragments/**
       - /tools/**
+      - /**/faq-entries/**
     target: /search-index.json
     properties:
       # page heading (og:title carries the " - everything energy" suffix)
