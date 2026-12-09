@@ -143,6 +143,10 @@ async function loadLazy(doc) {
   const element = hash ? doc.getElementById(hash.substring(1)) : false;
   if (hash && element) element.scrollIntoView();
   loadFooter(doc.querySelector('footer'));
+  import('./json-ld.js')
+    .then(({ default: decorateJsonLd }) => decorateJsonLd(main))
+    // eslint-disable-next-line no-console
+    .catch((e) => console.error('failed to add JSON-LD', e));
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
 }
