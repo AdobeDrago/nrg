@@ -134,11 +134,25 @@ function centralDateTime(date) {
   return `${date}T00:00:00${offset}`;
 }
 
+/** Whether a metadata value is also visible in the page's main content. */
+function shownOnPage(main, value) {
+  const squash = (s) => s.replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  return !!value && squash(main.textContent).includes(squash(value));
+}
+
+/*
+ * Only what the post shows: crawlers and agents trust the page over the markup when the two
+ * disagree, so the metadata description, category and sharing image (og:image) are left out
+ * unless the reader can see them too.
+ */
 function blogPosting(main, site) {
   if (toClassName(getMetadata('template')) !== 'blog-post') return null;
   const page = pageNode('BlogPosting', main, site);
   const date = centralDateTime(getMetadata('date'));
   const author = getMetadata('author');
+  const description = getMetadata('description');
+  const section = getMetadata('category');
+  const image = [...main.querySelectorAll('img')].find((img) => !img.closest('aside'));
   const org = site.organization;
   // the site's posts are by "Everything Energy": point at the Organization entry
   const authorNode = author && author === org?.name
@@ -147,11 +161,11 @@ function blogPosting(main, site) {
   return {
     ...page,
     headline: page.name,
-    description: getMetadata('description') || undefined,
-    image: absolute(getMetadata('og:image')),
+    ...(shownOnPage(main, description) && { description }),
+    ...(image && { image: absolute(image.getAttribute('src')) }),
     ...(date && { datePublished: date }),
     ...(authorNode && { author: authorNode }),
-    articleSection: getMetadata('category') || undefined,
+    ...(shownOnPage(main, section) && { articleSection: section }),
     mainEntityOfPage: page.url,
     ...(ref(org) && { publisher: ref(org) }),
   };
