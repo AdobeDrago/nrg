@@ -1,3 +1,4 @@
+import { getMetadata, toClassName } from './aem.js';
 import { getLocale } from './locale.js';
 
 /*
@@ -5,16 +6,22 @@ import { getLocale } from './locale.js';
  *
  * Organization and WebSite JSON-LD for every page comes from the `json-ld` column of the
  * metadata sheet, and a page can author its own in its Metadata block (for example the
- * About pages). The pipeline renders both into the HTML. This module only adds what can be
- * read off the rendered page: FAQPage for the questions shown by the FAQ templates and
- * blocks. Authored JSON-LD wins: nothing is generated for a type the page already has.
+ * About pages). The pipeline renders both into the HTML. This module adds what can be read
+ * off the rendered page:
+ * - FAQPage for the questions shown by the FAQ templates and blocks
+ * - BlogPosting for blog posts, from the page metadata
+ * - Product + Offer for each plan card, listed on a CollectionPage
+ * Authored JSON-LD wins: nothing is generated for a type the page already has.
  */
 
 const LD_JSON = 'script[type="application/ld+json"]';
 const ANSWER_ELEMENTS = 'p, ul, ol, h3, h4, h5, h6';
+const SCHEMA = 'https://schema.org';
 
 const typesOf = (node) => [node['@type']].flat();
-const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+const text = (el) => (el ? el.textContent.replace(/\s+/g, ' ').trim() : '');
+const absolute = (url) => (url ? new URL(url, window.location.href).href : undefined);
+const ref = (node) => (node?.['@id'] ? { '@id': node['@id'] } : undefined);
 
 /** Nodes of the authored JSON-LD in the head: objects, arrays and @graph entries. */
 function authoredNodes() {
@@ -29,6 +36,22 @@ function authoredNodes() {
     })
     .flatMap((node) => (Array.isArray(node['@graph']) ? node['@graph'] : [node]));
 }
+
+/** What every generated page node shares: address, name, language and site. */
+function pageNode(type, main, site) {
+  const canonical = document.head.querySelector('link[rel="canonical"]')?.href;
+  const heading = main.querySelector('h1');
+  return {
+    '@context': SCHEMA,
+    '@type': type,
+    url: canonical || `${window.location.origin}${window.location.pathname}`,
+    name: heading ? text(heading) : document.title,
+    inLanguage: getLocale() || 'en',
+    ...(ref(site.website) && { isPartOf: ref(site.website) }),
+  };
+}
+
+/* FAQPage */
 
 /** Plain-text answer: one paragraph per element, list items on their own lines. */
 function answerText(elements) {
@@ -83,21 +106,111 @@ function faqEntries(main) {
   return entries;
 }
 
-function faqPage(main, entries, website) {
-  const canonical = document.head.querySelector('link[rel="canonical"]')?.href;
-  const heading = main.querySelector('h1');
+function faqPage(main, site) {
+  const entries = faqEntries(main);
+  if (!entries.length) return null;
   return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    url: canonical || `${window.location.origin}${window.location.pathname}`,
-    name: heading ? text(heading) : document.title,
-    inLanguage: getLocale() || 'en',
-    ...(website?.['@id'] && { isPartOf: { '@id': website['@id'] } }),
+    ...pageNode('FAQPage', main, site),
     mainEntity: entries.map(({ name, answer }) => ({
       '@type': 'Question',
       name,
       acceptedAnswer: { '@type': 'Answer', text: answer },
     })),
+  };
+}
+
+/* BlogPosting */
+
+/**
+ * "2023-06-27" -> "2023-06-27T00:00:00-05:00": Google wants a time and timezone. Posts carry
+ * only a date, so it's read as midnight in Houston (Central time, with daylight saving).
+ */
+function centralDateTime(date) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return undefined;
+  const zone = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', timeZoneName: 'longOffset' })
+    .formatToParts(new Date(`${date}T12:00:00Z`))
+    .find((part) => part.type === 'timeZoneName')?.value;
+  const offset = /^GMT[+-]\d{2}:\d{2}$/.test(zone || '') ? zone.slice(3) : 'Z';
+  return `${date}T00:00:00${offset}`;
+}
+
+function blogPosting(main, site) {
+  if (toClassName(getMetadata('template')) !== 'blog-post') return null;
+  const page = pageNode('BlogPosting', main, site);
+  const date = centralDateTime(getMetadata('date'));
+  const author = getMetadata('author');
+  const org = site.organization;
+  // the site's posts are by "Everything Energy": point at the Organization entry
+  const authorNode = author && author === org?.name
+    ? ref(org)
+    : author && { '@type': 'Person', name: author };
+  return {
+    ...page,
+    headline: page.name,
+    description: getMetadata('description') || undefined,
+    image: absolute(getMetadata('og:image')),
+    ...(date && { datePublished: date }),
+    ...(authorNode && { author: authorNode }),
+    articleSection: getMetadata('category') || undefined,
+    mainEntityOfPage: page.url,
+    ...(ref(org) && { publisher: ref(org) }),
+  };
+}
+
+/* Product + Offer */
+
+/** One Product per rendered plan card (authored or built from the plans sheet). */
+function planProduct(card) {
+  const name = text(card.querySelector('.plan-name'));
+  const cents = parseFloat((text(card.querySelector('.plan-rate')).match(/\d+(?:[.,]\d+)?/) || [])[0]?.replace(',', '.'));
+  if (!name || !Number.isFinite(cents)) return null;
+  const provider = text(card.querySelector('.plan-provider'));
+  const description = [...card.querySelectorAll('.plan-term, .plan-desc, .plan-facts')]
+    .map(text).filter(Boolean)
+    .map((line) => (/[.!?]$/.test(line) ? line : `${line}.`))
+    .join(' ');
+  const logo = card.querySelector('.plan-logo');
+  const enroll = card.querySelector('.plan-cta a:not(.plan-efl)');
+  // rates are shown in cents per kWh; schema.org prices are in the currency unit
+  const price = Number((cents / 100).toFixed(4));
+  return {
+    '@type': 'Product',
+    name,
+    ...(description && { description }),
+    ...(logo && { image: absolute(logo.getAttribute('src')) }),
+    ...(provider && { brand: { '@type': 'Brand', name: provider } }),
+    offers: {
+      '@type': 'Offer',
+      price,
+      priceCurrency: 'USD',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price,
+        priceCurrency: 'USD',
+        unitCode: 'KWH',
+        referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode: 'KWH' },
+      },
+      // the cards only list plans offered for the page's ZIP
+      availability: 'https://schema.org/InStock',
+      ...(enroll && { url: enroll.href }),
+      ...(provider && { seller: { '@type': 'Organization', name: provider } }),
+    },
+  };
+}
+
+function plansPage(main, site) {
+  const products = [...main.querySelectorAll('.plan-cards .plan-card')].map(planProduct).filter(Boolean);
+  if (!products.length) return null;
+  const page = pageNode('CollectionPage', main, site);
+  const heading = main.querySelector('.plan-cards-intro h1, .plan-cards-intro h2');
+  return {
+    ...page,
+    ...(heading && { name: text(heading) }),
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: products.length,
+      itemListElement: products.map((item, i) => ({ '@type': 'ListItem', position: i + 1, item })),
+    },
   };
 }
 
@@ -116,11 +229,18 @@ function appendJsonLd(data, source) {
 export default function decorateJsonLd(main) {
   if (!main) return;
   const nodes = authoredNodes();
-  const has = (type) => nodes.some((node) => typesOf(node).includes(type));
+  const has = (...types) => nodes.some((node) => typesOf(node).some((t) => types.includes(t)));
+  const find = (type) => nodes.find((node) => typesOf(node).includes(type));
+  const site = { website: find('WebSite'), organization: find('Organization') };
 
-  if (!has('FAQPage')) {
-    const entries = faqEntries(main);
-    const website = nodes.find((node) => typesOf(node).includes('WebSite'));
-    if (entries.length) appendJsonLd(faqPage(main, entries, website), 'faq');
-  }
+  const generators = [
+    ['faq', ['FAQPage'], faqPage],
+    ['blog', ['BlogPosting', 'Article'], blogPosting],
+    ['plans', ['Product', 'ItemList'], plansPage],
+  ];
+  generators.forEach(([source, types, build]) => {
+    if (has(...types)) return;
+    const data = build(main, site);
+    if (data) appendJsonLd(data, source);
+  });
 }
