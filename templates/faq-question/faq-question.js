@@ -4,7 +4,7 @@ import { localePrefix } from '../../scripts/locale.js';
 
 /**
  * Single FAQ (question) layout — same article + sticky "Fetch plans" sidebar as the
- * area-service template, plus the "Posted on … by …" byline under the h1.
+ * area-service template, plus the "Posted on … by …" ("Publicado el … por …") byline under the h1.
  * @param {Element} main decorated main element
  */
 export default async function decorate(main) {
@@ -16,5 +16,5 @@ export default async function decorate(main) {
   const back = section.querySelector('.area-service-back');
   if (back) back.href = `${localePrefix()}/faqs`;
   const byline = section.querySelector('.default-content-wrapper h1 + p');
-  if (byline && /^posted on/i.test(byline.textContent.trim())) byline.classList.add('faq-question-byline');
+  if (byline && /^(posted on|publicado el)/i.test(byline.textContent.trim())) byline.classList.add('faq-question-byline');
 }
