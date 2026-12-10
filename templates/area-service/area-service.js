@@ -1,8 +1,5 @@
-import { localePrefix } from '../../scripts/locale.js';
 import { loadFragment } from '../../blocks/fragment/fragment.js';
-
-/** Shared copies of blocks that repeat across pages live in /<lang>/fragments/<name>. */
-const loadShared = (name) => loadFragment(`${localePrefix()}/fragments/${name}`);
+import { localePrefix } from '../../scripts/locale.js';
 
 const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>';
 
@@ -24,6 +21,9 @@ function buildFigures(content) {
     p.replaceWith(figure);
   });
 }
+
+/** Shared copies of blocks that repeat across pages live in /<lang>/fragments/<name>. */
+const loadShared = (name) => loadFragment(`${localePrefix()}/fragments/${name}`);
 
 /**
  * Area of service (city) layout: "All Areas of service" back link, article body and the
