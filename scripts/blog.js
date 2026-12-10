@@ -1,4 +1,5 @@
 import { getLocale, localePrefix } from './locale.js';
+import { uiText } from './ui-text.js';
 
 const STRINGS = {
   en: {
@@ -41,7 +42,7 @@ const STRINGS = {
  * @returns {string}
  */
 export function t(key) {
-  return (STRINGS[getLocale()] || STRINGS.en)[key] || STRINGS.en[key] || key;
+  return uiText('blog', STRINGS)[key] || STRINGS.en[key] || key;
 }
 
 /** Path of the blog landing page for the current locale, e.g. '/en/blogs/'. */

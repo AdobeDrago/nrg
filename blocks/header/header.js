@@ -1,4 +1,5 @@
 import { getMetadata } from '../../scripts/aem.js';
+import { fill, uiText } from '../../scripts/ui-text.js';
 import { loadFragment } from '../fragment/fragment.js';
 import { getLocale, localePrefix, localizedHref } from '../../scripts/locale.js';
 import { isThemeLocked, setPageTheme } from '../../scripts/page-theme.js';
@@ -8,7 +9,7 @@ const normalizePath = (path) => path.replace(/\/(index)?$/, '') || '/';
 // UI text by locale; the root site uses English
 const LABELS = {
   en: {
-    call: (number) => `Call ${number}`,
+    call: 'Call {number}',
     darkMode: 'Dark mode',
     menu: 'Menu',
     openMenu: 'Open menu',
@@ -17,7 +18,7 @@ const LABELS = {
     closeMenu: 'Close menu',
   },
   es: {
-    call: (number) => `Llamar al ${number}`,
+    call: 'Llamar al {number}',
     darkMode: 'Modo oscuro',
     menu: 'Menú',
     openMenu: 'Abrir menú',
@@ -26,7 +27,7 @@ const LABELS = {
     closeMenu: 'Cerrar menú',
   },
 };
-const T = LABELS[getLocale()] || LABELS.en;
+const T = uiText('header', LABELS);
 
 function buildBrand(section) {
   const link = section?.querySelector('a');
@@ -51,7 +52,7 @@ function buildTools(section) {
     const phone = document.createElement('a');
     phone.className = 'header-phone';
     phone.href = tel.getAttribute('href');
-    phone.setAttribute('aria-label', T.call(tel.textContent.trim()));
+    phone.setAttribute('aria-label', fill(T.call, { number: tel.textContent.trim() }));
     phone.innerHTML = `<i class="ico-tel" aria-hidden="true"></i><span>${tel.textContent.trim()}</span>`;
     tools.append(phone);
   }

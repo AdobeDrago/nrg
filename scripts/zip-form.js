@@ -1,4 +1,5 @@
 import { loadCSS } from './aem.js';
+import { uiText } from './ui-text.js';
 import { localePrefix } from './locale.js';
 
 let formCount = 0;
@@ -33,7 +34,7 @@ const LABELS = {
   },
 };
 
-const labels = () => LABELS[localePrefix().slice(1)] || LABELS.en;
+const labels = () => uiText('zip-form', LABELS);
 
 /**
  * Builds the ZIP lookup card (floating-label ZIP input, moving Yes/No tiles, submit).

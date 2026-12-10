@@ -1,5 +1,6 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import { localePrefix } from '../../scripts/locale.js';
+import { fill, uiText } from '../../scripts/ui-text.js';
 
 const RATE = /^\$|\d\s*(cents|¢)|\/\s*kwh/i;
 const TERM = /\b\d+[\s-]*(month|mo|year|yr)s?\b|\bterm\b/i;
@@ -13,17 +14,21 @@ const LABELS = {
     efl: 'Electricity Facts Label',
     filter: 'Filter plans',
     allPlans: 'All plans',
-    count: (n) => `${n} plan${n === 1 ? '' : 's'}`,
-    rate: (price) => `${price} cents/kWh`,
+    countOne: '1 plan',
+    count: '{count} plans',
+    rate: '{price} cents/kWh',
     monthToMonth: 'Month to month',
-    term: (months, type) => `${months}-month ${type} term`,
-    types: { fixed: 'fixed', variable: 'variable', indexed: 'indexed' },
-    estimate: (amount) => `Est. $${amount}/mo at 1,000 kWh`,
-    renewable: (pct) => `${pct}% renewable`,
-    title: (zip) => `Electricity Plans for ZIP ${zip}`,
+    term: '{months}-month {type} term',
+    typeFixed: 'fixed',
+    typeVariable: 'variable',
+    typeIndexed: 'indexed',
+    estimate: 'Est. {amount}/mo at 1,000 kWh',
+    renewable: '{pct}% renewable',
+    title: 'Electricity Plans for ZIP {zip}',
     home: 'Home',
     sorry: 'Sorry we currently do not offer residential electricity products in your area.',
-    areas: ['Go to our ', 'Areas of Service', ' page to see which areas are covered.'],
+    areas: 'Go to our {link} page to see which areas are covered.',
+    areasLink: 'Areas of Service',
   },
   es: {
     bestValue: 'Mejor relación calidad-precio',
@@ -31,21 +36,26 @@ const LABELS = {
     efl: 'Etiqueta de datos de electricidad',
     filter: 'Filtrar planes',
     allPlans: 'Todos los planes',
-    count: (n) => `${n} ${n === 1 ? 'plan' : 'planes'}`,
-    rate: (price) => `${price} centavos/kWh`,
+    countOne: '1 plan',
+    count: '{count} planes',
+    rate: '{price} centavos/kWh',
     monthToMonth: 'Mes a mes',
-    term: (months, type) => `Tarifa ${type} por ${months} meses`,
-    types: { fixed: 'fija', variable: 'variable', indexed: 'indexada' },
-    estimate: (amount) => `Aprox. $${amount}/mes con 1,000 kWh`,
-    renewable: (pct) => `${pct}% renovable`,
-    title: (zip) => `Planes de electricidad para el código postal ${zip}`,
+    term: 'Tarifa {type} por {months} meses',
+    typeFixed: 'fija',
+    typeVariable: 'variable',
+    typeIndexed: 'indexada',
+    estimate: 'Aprox. {amount}/mes con 1,000 kWh',
+    renewable: '{pct}% renovable',
+    title: 'Planes de electricidad para el código postal {zip}',
     home: 'Inicio',
     sorry: 'Lo sentimos, actualmente no ofrecemos productos de electricidad residencial en tu área.',
-    areas: ['Visita nuestra página de ', 'Áreas de servicio', ' para ver qué áreas cubrimos.'],
+    areas: 'Visita nuestra página de {link} para ver qué áreas cubrimos.',
+    areasLink: 'Áreas de servicio',
   },
 };
 const LANG = LABELS[localePrefix().slice(1)] ? localePrefix().slice(1) : 'en';
-const T = LABELS[LANG];
+// the placeholders sheet overrides these defaults (keys 'plan-cards-<key>')
+const T = uiText('plan-cards', LABELS);
 
 // brand details from everythingenergy.com's embedded plansData
 const BRANDS = {
@@ -215,7 +225,8 @@ function termLabel(plan) {
   if (raw.startsWith('fix') || raw.startsWith('fij')) key = 'fixed';
   else if (raw.startsWith('variab')) key = 'variable';
   else if (raw.startsWith('index')) key = 'indexed';
-  return T.term(months, T.types[key] || raw);
+  const types = { fixed: T.typeFixed, variable: T.typeVariable, indexed: T.typeIndexed };
+  return fill(T.term, { months, type: types[key] || raw });
 }
 
 function buildDataCard(plan, logos) {
@@ -232,16 +243,17 @@ function buildDataCard(plan, logos) {
     card.append(picture);
   }
   card.append(el('plan-name', plan.planName, 'h3'));
-  if (plan.priceKwh) card.append(el('plan-rate', T.rate(String(plan.priceKwh).trim())));
+  if (plan.priceKwh) card.append(el('plan-rate', fill(T.rate, { price: String(plan.priceKwh).trim() })));
   card.append(el('plan-term', termLabel(plan)));
   if (plan.provider) card.append(el('plan-provider', plan.provider));
   if (plan.highlight) card.append(el('plan-desc', plan.highlight));
 
   const facts = [];
   const estimate = String(plan.monthlyEst1000 || '').trim();
-  if (estimate) facts.push(T.estimate(estimate));
+  // {amount} includes the currency sign, so the sheet text reads "Est. {amount}/mo at 1,000 kWh"
+  if (estimate) facts.push(fill(T.estimate, { amount: `$${estimate}` }));
   const renewable = String(plan.renewablePct || '').trim();
-  if (parseInt(renewable, 10) > 0) facts.push(T.renewable(renewable));
+  if (parseInt(renewable, 10) > 0) facts.push(fill(T.renewable, { pct: renewable }));
   if (facts.length) card.append(el('plan-facts', facts.join(' · ')));
   const tags = focusTags(plan);
   if (tags.length) {
@@ -290,7 +302,7 @@ function buildFilters(rows, plans) {
       row.hidden = !hit;
       if (hit) shown += 1;
     });
-    status.textContent = T.count(shown);
+    status.textContent = fill(shown === 1 ? T.countOne : T.count, { count: shown });
     bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tag || '') === (tag || ''))));
   };
   ['', ...all].forEach((tag) => {
@@ -320,7 +332,8 @@ function renderEmpty(block) {
   const text = el('plan-cards-pending-text', '');
   text.append(el('', T.sorry, 'h1'));
   const intro = el('plan-cards-pending-intro', '');
-  const [lead, linkText, tail] = T.areas;
+  const [lead, tail = ''] = T.areas.split('{link}');
+  const linkText = T.areasLink;
   const p = el('', lead, 'p');
   const areas = document.createElement('a');
   areas.href = `${localePrefix()}/areas-of-service/`;
@@ -336,7 +349,7 @@ function renderEmpty(block) {
 function renderPlans(block, zip, zipInfo, plans, logos) {
   const intro = block.querySelector(':scope > div');
   const heading = intro?.querySelector('h1, h2, h3');
-  const title = zipInfo?.headline || T.title(zip);
+  const title = zipInfo?.headline || fill(T.title, { zip });
   const introCell = document.createElement('div');
   introCell.className = 'plan-cards-intro';
   introCell.append(el('', title, 'h2'));
@@ -379,5 +392,5 @@ export default async function decorate(block) {
   if (!plans.length) renderEmpty(block);
   else renderPlans(block, zip, zipInfo, plans, logos);
   // the authored title describes the sample ZIP; name the one searched instead
-  document.title = zipInfo?.headline?.trim() || T.title(zip);
+  document.title = zipInfo?.headline?.trim() || fill(T.title, { zip });
 }
