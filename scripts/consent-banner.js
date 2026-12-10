@@ -39,6 +39,13 @@ const labels = es ? {
 export default async function showBanner(publish) {
   const { groups } = config;
   const optional = ['analytics', 'personalization', 'advertising'];
+  const url = new URL(window.location.href);
+  const reset = ['', '1', 'true'].includes(url.searchParams.get('cmpreset'));
+  if (reset) {
+    try { sessionStorage.removeItem(key); } catch { /* Storage may be disabled. */ }
+    url.searchParams.delete('cmpreset');
+    window.history.replaceState(window.history.state, '', url);
+  }
   const read = () => {
     try {
       const value = JSON.parse(sessionStorage.getItem(key));
@@ -46,7 +53,7 @@ export default async function showBanner(publish) {
     } catch { /* Storage may be disabled. */ }
     return null;
   };
-  let choice = read();
+  let choice = reset ? null : read();
   publish(choice);
   const root = document.createElement('div');
   root.className = 'consent-demo';
@@ -80,7 +87,7 @@ export default async function showBanner(publish) {
   const notice = root.querySelector('aside');
   const dialog = root.querySelector('dialog');
   const form = dialog.querySelector('form');
-  const forceNotice = ['1', 'true'].includes(new URLSearchParams(window.location.search).get('cookiebanner'));
+  const forceNotice = ['1', 'true'].includes(url.searchParams.get('cookiebanner'));
   notice.hidden = !!choice && !forceNotice;
   function open() {
     optional.forEach((name) => { form.elements[name].checked = !!choice?.includes(groups[name]); });

@@ -29,6 +29,38 @@ function startPage() {
   tracking.enableMartech();
 }
 
+it.each([
+  ['cmpreset', ['C0001', 'C0002']],
+  ['cmpreset=1', ['C0001']],
+])('resets a saved demo choice once with %s', async (flag, previousGroups) => {
+  const { href } = window.location;
+  const state = window.history.state;
+  const key = 'nrg-martech-demo-v1';
+  try {
+    window.history.replaceState({ page: 'demo' }, '', `/en/?simulateTracking=1&${flag}#plans`);
+    sessionStorage.setItem(key, JSON.stringify(previousGroups));
+    sessionStorage.setItem('unrelated', 'keep');
+    const publish = vi.fn();
+    await consent.initConsent(publish);
+
+    expect(publish.mock.calls).toEqual([[null]]);
+    expect(document.querySelector('.consent-notice').hidden).toBe(false);
+    expect(sessionStorage.getItem(key)).toBeNull();
+    expect(sessionStorage.getItem('unrelated')).toBe('keep');
+    expect(window.location.search + window.location.hash).toBe('?simulateTracking=1#plans');
+    expect(window.history.state).toEqual({ page: 'demo' });
+
+    document.querySelector('[data-action="accept"]').click();
+    document.querySelector('.consent-demo').remove();
+    publish.mockClear();
+    await consent.initConsent(publish);
+    expect(publish.mock.calls).toEqual([[{ collect: true, personalize: true, share: true }]]);
+    expect(document.querySelector('.consent-notice').hidden).toBe(true);
+  } finally {
+    window.history.replaceState(state, '', href);
+  }
+});
+
 it('selects demo transport on AEM preview until both Adobe IDs are configured', async () => {
   const { shouldSimulateTracking } = await import('../../../scripts/martech-config.js');
   const preview = new URL('https://aem-martech--nrg--adobedrago.aem.page/en/');
