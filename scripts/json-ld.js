@@ -1,5 +1,6 @@
 import { getMetadata, toClassName } from './aem.js';
 import { getLocale } from './locale.js';
+import { faqEntriesSettled } from './faq-entries.js';
 
 /*
  * JSON-LD generated from page content.
@@ -240,8 +241,10 @@ function appendJsonLd(data, source) {
  * Adds the generated JSON-LD for the page. Call once the page's blocks are decorated.
  * @param {Element} main decorated main element
  */
-export default function decorateJsonLd(main) {
+export default async function decorateJsonLd(main) {
   if (!main) return;
+  // FAQ questions from Structured Content entries render once the entries load
+  await faqEntriesSettled();
   const nodes = authoredNodes();
   const has = (...types) => nodes.some((node) => typesOf(node).some((t) => types.includes(t)));
   const find = (type) => nodes.find((node) => typesOf(node).includes(type));

@@ -1,20 +1,53 @@
+import { answerNodes, entryPath, loadFaqEntry } from '../../scripts/faq-entries.js';
+
+/**
+ * A row whose first cell is only a link to a Structured Content entry (and whose answer cell is
+ * empty) becomes that entry's question and answer. The row is dropped if the entry is missing.
+ */
+async function resolveEntryRow(row) {
+  const [first, second] = row.children;
+  const links = first ? [...first.querySelectorAll('a')] : [];
+  if (links.length !== 1 || second?.textContent.trim()) return;
+  if (first.textContent.trim() !== links[0].textContent.trim()) return;
+  const path = entryPath(links[0].href);
+  if (!path) return;
+  const entry = await loadFaqEntry(path);
+  if (!entry) {
+    row.remove();
+    return;
+  }
+  const answer = second || document.createElement('div');
+  first.replaceChildren(entry.question);
+  answer.replaceChildren(...answerNodes(entry.answer));
+  if (!second) row.append(answer);
+}
+
 /**
  * Details FAQ: a titled list of questions with their full answers and a "Back to top"
  * button, matching the original's details-faq section.
  * Authoring (DA table):
  *   | Details FAQ |                                        |
  *   | Most frequently asked |                              <- optional: section title
- *   | What is a fixed-rate energy plan? | answer copy     <- one row per question
+ *   | What is a fixed-rate energy plan? | answer copy     <- a question written on the page
+ *   | link to /en/faq-entries/<name> |                     <- a question from Structured Content
  *   | Back to top |                                        <- optional: button label
  * Title and label rows only fill the first cell (the second is left empty or merged):
  * one before the questions is the title, one after them is the button label.
+ * Written and Structured Content questions can be mixed in any order.
  */
-export default function decorate(block) {
+export default async function decorate(block) {
+  await Promise.all([...block.children].map(resolveEntryRow));
   const rows = [...block.children];
   // DA keeps an empty second cell on unmerged rows, so a question needs an actual answer
   const hasContent = (cell) => !!cell && !!(cell.textContent.trim() || cell.querySelector('img, picture'));
   const isQuestion = (row) => hasContent(row.children[1]);
   const firstQuestion = rows.findIndex(isQuestion);
+  if (firstQuestion < 0) {
+    // no questions to show (for example every linked entry is missing): hide the section
+    block.replaceChildren();
+    block.closest('.details-faq-wrapper')?.setAttribute('hidden', '');
+    return;
+  }
   const titleRow = firstQuestion > 0 ? rows[0] : null;
   const labelRow = rows.slice(firstQuestion + 1).find((row) => !isQuestion(row));
 
