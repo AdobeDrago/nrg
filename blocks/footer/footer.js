@@ -1,6 +1,7 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
-import { isHomePath, localePrefix } from '../../scripts/locale.js';
+import { preferencesReady } from '../../scripts/consent.js';
+import { getLocale, isHomePath, localePrefix } from '../../scripts/locale.js';
 
 /**
  * Groups each heading and the siblings that follow it into a column.
@@ -28,7 +29,7 @@ export default async function decorate(block) {
 
   block.textContent = '';
   const footer = document.createElement('div');
-  while (fragment.firstElementChild) footer.append(fragment.firstElementChild);
+  while (fragment?.firstElementChild) footer.append(fragment.firstElementChild);
 
   // a section holding a single home link becomes the brand logo
   const brand = [...footer.querySelectorAll('.section')].find((section) => {
@@ -49,5 +50,16 @@ export default async function decorate(block) {
   }
 
   footer.querySelectorAll('.default-content-wrapper').forEach(buildColumns);
+  const settings = document.createElement('button');
+  settings.type = 'button';
+  settings.className = 'cookie-preferences';
+  settings.textContent = getLocale() === 'es' ? 'Preferencias de cookies' : 'Cookie preferences';
+  settings.setAttribute('aria-haspopup', 'dialog');
+  settings.disabled = true;
+  preferencesReady.then((open) => {
+    settings.addEventListener('click', open);
+    settings.disabled = false;
+  });
+  footer.append(settings);
   block.append(footer);
 }

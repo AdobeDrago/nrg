@@ -92,3 +92,14 @@ footer .footer .footer-col ul { flex-direction: column; }
 
   footer .footer .footer-columns .footer-col:first-child { grid-column: auto; }
 }
+
+footer .cookie-preferences {
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
