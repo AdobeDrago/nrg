@@ -199,8 +199,6 @@ async function loadEager(doc) {
       datastreamId: DATASTREAM_ID,
       orgId: ORG_ID,
       defaultConsent: 'pending',
-      isConsentGiven,
-      onConsentDefault: false,
       onBeforeEventSend: (payload) => {
         // set custom Target params
         // see doc at https://experienceleague.adobe.com/en/docs/platform-learn/migrate-target-to-websdk/send-parameters#parameter-mapping-summary
