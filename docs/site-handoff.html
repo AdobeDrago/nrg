@@ -24,6 +24,7 @@
 <a href="#branding">Branding: headings, links, lists</a>
 <a href="#adhoc">Ad-hoc block edits</a>
 <a href="#template-ops">Template-level operations</a>
+<a href="#ui-text">Interface text</a>
 <a href="#design-system">Design system and dark mode</a>
 <a href="#chat-content">Chat authoring: content only</a>
 <a href="#chat-full">Chat authoring: full-fledged</a>
@@ -250,6 +251,7 @@
 <tr><td>Look of a block everywhere (e.g. all plan cards)</td><td>Block code and CSS (developer)</td><td>Every page using the block</td><td>Merge to <code>main</code></td></tr>
 <tr><td>Brand colors, fonts, spacing, dark theme</td><td><code>styles/brand.css</code>, <code>styles/themes.css</code> (developer)</td><td>The whole site</td><td>Merge to <code>main</code></td></tr>
 <tr><td>Starting point for future pages</td><td>Starter templates in <code>/tools/sidekick/templates/</code></td><td>Only pages created afterwards</td><td>Nothing to publish</td></tr>
+<tr><td>Interface text: labels, buttons and messages the code shows (for example "View plans", "Back to top")</td><td>Sheets <code>/en/placeholders</code>, <code>/es/placeholders</code>, <code>/placeholders</code> (see <a href="#ui-text">Interface text</a>)</td><td>Every page in that language</td><td>Preview and publish the sheet</td></tr>
 <tr><td>Redirects for moved or removed pages</td><td><code>redirects.json</code> sheet in DA</td><td>The listed addresses</td><td>Preview and publish the sheet</td></tr>
 </tbody>
 </table>
@@ -261,6 +263,84 @@
 <li><strong>Recommended:</strong> have a developer move the shared Fetch Plans copy into a <a href="#block-fragment">Fragment</a> (for example <code>/en/fragments/fetch-plans</code>) or into the template code, so the next change is a single edit.</li>
 </ul>
 <p>Page metadata that should be the same across a folder (for example a default social image for all area pages) can also be managed centrally with a bulk metadata sheet. This site doesn't use one yet; a developer can add it.</p>
+</section>
+
+<section id="ui-text">
+<h2>Interface text (placeholders)</h2>
+<p>Some text is written by the code rather than typed on a page: form labels, buttons, error messages, plan card wording and screen-reader labels. Authors change it in a <strong>placeholders</strong> sheet, one per language: <code>/en/placeholders</code>, <code>/es/placeholders</code>, and <code>/placeholders</code> for the few pages outside <code>/en/</code> and <code>/es/</code>. Edit the <strong>Text</strong> column, then preview and publish the sheet; the change reaches every page in that language.</p>
+<ul>
+<li><strong>Keys</strong> are the component name and the text's name, for example <code>zip-form-view-plans</code>. Don't rename them: the code looks them up by key. The sheet's <strong>Where</strong> column says where each text appears.</li>
+<li><strong>Tokens</strong> in braces, such as <code>{number}</code> or <code>{count}</code>, are filled in by the code. Keep them in the text, in any position.</li>
+<li><strong>Fallback:</strong> the code keeps its own copy of every text. If a key is missing or the sheet can't be loaded, the page shows the built-in text, so a label is never empty.</li>
+<li>Text an author types into a block (for example a ZIP form's label in a Fetch Plans block) still wins over the sheet.</li>
+</ul>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Key</th><th>English</th><th>Spanish</th></tr></thead>
+<tbody>
+<tr><td><code>zip-form-zip-label</code></td><td>Enter your ZIP code</td><td>Ingresa tu código postal</td></tr>
+<tr><td><code>zip-form-new-zip-label</code></td><td>Enter your new ZIP code</td><td>Ingresa tu nuevo código postal</td></tr>
+<tr><td><code>zip-form-moving-label</code></td><td>Moving to a new address?</td><td>¿Te mudas a una nueva dirección?</td></tr>
+<tr><td><code>zip-form-yes</code></td><td>Yes</td><td>Sí</td></tr>
+<tr><td><code>zip-form-no</code></td><td>No</td><td>No</td></tr>
+<tr><td><code>zip-form-view-plans</code></td><td>View plans</td><td>Ver planes</td></tr>
+<tr><td><code>zip-form-card-error</code></td><td>Invalid ZIP code. Please try again.</td><td>Código postal no válido. Inténtalo de nuevo.</td></tr>
+<tr><td><code>zip-form-search-label</code></td><td>Enter your location</td><td>Ingresa tu ubicación</td></tr>
+<tr><td><code>zip-form-placeholder</code></td><td>Zip Code</td><td>Código postal</td></tr>
+<tr><td><code>zip-form-search</code></td><td>Search plans</td><td>Buscar planes</td></tr>
+<tr><td><code>zip-form-search-error</code></td><td>Invalid zip code. Try again.</td><td>Código postal no válido. Inténtalo de nuevo.</td></tr>
+<tr><td><code>plan-cards-best-value</code></td><td>Best Value</td><td>Mejor relación calidad-precio</td></tr>
+<tr><td><code>plan-cards-choose</code></td><td>Choose this plan</td><td>Elegir este plan</td></tr>
+<tr><td><code>plan-cards-efl</code></td><td>Electricity Facts Label</td><td>Etiqueta de datos de electricidad</td></tr>
+<tr><td><code>plan-cards-filter</code></td><td>Filter plans</td><td>Filtrar planes</td></tr>
+<tr><td><code>plan-cards-all-plans</code></td><td>All plans</td><td>Todos los planes</td></tr>
+<tr><td><code>plan-cards-count-one</code></td><td>1 plan</td><td>1 plan</td></tr>
+<tr><td><code>plan-cards-count</code></td><td>{count} plans</td><td>{count} planes</td></tr>
+<tr><td><code>plan-cards-rate</code></td><td>{price} cents/kWh</td><td>{price} centavos/kWh</td></tr>
+<tr><td><code>plan-cards-month-to-month</code></td><td>Month to month</td><td>Mes a mes</td></tr>
+<tr><td><code>plan-cards-term</code></td><td>{months}-month {type} term</td><td>Tarifa {type} por {months} meses</td></tr>
+<tr><td><code>plan-cards-type-fixed</code></td><td>fixed</td><td>fija</td></tr>
+<tr><td><code>plan-cards-type-variable</code></td><td>variable</td><td>variable</td></tr>
+<tr><td><code>plan-cards-type-indexed</code></td><td>indexed</td><td>indexada</td></tr>
+<tr><td><code>plan-cards-estimate</code></td><td>Est. {amount}/mo at 1,000 kWh</td><td>Aprox. {amount}/mes con 1,000 kWh</td></tr>
+<tr><td><code>plan-cards-renewable</code></td><td>{pct}% renewable</td><td>{pct}% renovable</td></tr>
+<tr><td><code>plan-cards-title</code></td><td>Electricity Plans for ZIP {zip}</td><td>Planes de electricidad para el código postal {zip}</td></tr>
+<tr><td><code>plan-cards-home</code></td><td>Home</td><td>Inicio</td></tr>
+<tr><td><code>plan-cards-sorry</code></td><td>Sorry we currently do not offer residential electricity products in your area.</td><td>Lo sentimos, actualmente no ofrecemos productos de electricidad residencial en tu área.</td></tr>
+<tr><td><code>plan-cards-areas</code></td><td>Go to our {link} page to see which areas are covered.</td><td>Visita nuestra página de {link} para ver qué áreas cubrimos.</td></tr>
+<tr><td><code>plan-cards-areas-link</code></td><td>Areas of Service</td><td>Áreas de servicio</td></tr>
+<tr><td><code>blog-all-blogs</code></td><td>All Blogs</td><td>Todos los blogs</td></tr>
+<tr><td><code>blog-posted-on</code></td><td>Posted on</td><td>Publicado el</td></tr>
+<tr><td><code>blog-by</code></td><td>by</td><td>por</td></tr>
+<tr><td><code>blog-minute</code></td><td>minute</td><td>minuto</td></tr>
+<tr><td><code>blog-minutes</code></td><td>minutes</td><td>minutos</td></tr>
+<tr><td><code>blog-second</code></td><td>second</td><td>segundo</td></tr>
+<tr><td><code>blog-seconds</code></td><td>seconds</td><td>segundos</td></tr>
+<tr><td><code>blog-most-recent</code></td><td>Most recent</td><td>Más reciente</td></tr>
+<tr><td><code>blog-load-more</code></td><td>Load more</td><td>Cargar más</td></tr>
+<tr><td><code>blog-zip-intro-strong</code></td><td>Enter your location</td><td>Ingresa tu ubicación</td></tr>
+<tr><td><code>blog-zip-intro</code></td><td>to find plans in your area</td><td>para encontrar planes en tu área</td></tr>
+<tr><td><code>blog-zip-placeholder</code></td><td>Zip Code</td><td>Código postal</td></tr>
+<tr><td><code>blog-zip-submit</code></td><td>Fetch plans</td><td>Buscar planes</td></tr>
+<tr><td><code>blog-zip-error</code></td><td>Invalid zip code. Try again.</td><td>Código postal inválido. Inténtalo de nuevo.</td></tr>
+<tr><td><code>header-call</code></td><td>Call {number}</td><td>Llamar al {number}</td></tr>
+<tr><td><code>header-dark-mode</code></td><td>Dark mode</td><td>Modo oscuro</td></tr>
+<tr><td><code>header-menu</code></td><td>Menu</td><td>Menú</td></tr>
+<tr><td><code>header-open-menu</code></td><td>Open menu</td><td>Abrir menú</td></tr>
+<tr><td><code>header-main-menu</code></td><td>Main menu</td><td>Menú principal</td></tr>
+<tr><td><code>header-close</code></td><td>Close</td><td>Cerrar</td></tr>
+<tr><td><code>header-close-menu</code></td><td>Close menu</td><td>Cerrar menú</td></tr>
+<tr><td><code>faq-hero-no-results</code></td><td>No questions match your search.</td><td>Ninguna pregunta coincide con tu búsqueda.</td></tr>
+<tr><td><code>faq-hero-results</code></td><td>Suggested questions</td><td>Preguntas sugeridas</td></tr>
+<tr><td><code>faq-hero-search</code></td><td>Search</td><td>Buscar</td></tr>
+<tr><td><code>faq-category-all-faqs</code></td><td>All FAQs</td><td>Todas las preguntas frecuentes</td></tr>
+<tr><td><code>faq-category-back-to-top</code></td><td>Back to top</td><td>Volver arriba</td></tr>
+<tr><td><code>faq-category-show-categories</code></td><td>Show all FAQ categories</td><td>Mostrar todas las categorías</td></tr>
+<tr><td><code>faq-category-questions-nav</code></td><td>Questions in this category</td><td>Preguntas de esta categoría</td></tr>
+<tr><td><code>area-service-all-areas</code></td><td>All Areas of service</td><td>Todas las áreas de servicio</td></tr>
+</tbody>
+</table>
+</div>
 </section>
 
 <section id="design-system">

@@ -1,4 +1,11 @@
 import { localePrefix } from '../../scripts/locale.js';
+import { uiText } from '../../scripts/ui-text.js';
+
+// the placeholders sheet overrides these defaults (keys 'area-service-<key>')
+const LABELS = {
+  en: { allAreas: 'All Areas of service' },
+  es: { allAreas: 'Todas las áreas de servicio' },
+};
 
 const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>';
 
@@ -41,7 +48,7 @@ export default function decorate(main) {
   } else {
     back = document.createElement('a');
     back.href = `${localePrefix()}/areas-of-service/`;
-    back.textContent = 'All Areas of service';
+    back.textContent = uiText('area-service', LABELS).allAreas;
   }
   back.className = 'area-service-back';
   back.removeAttribute('title');

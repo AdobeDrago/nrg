@@ -6,6 +6,7 @@ import {
 import { getLocale } from './locale.js';
 import decoratePageTheme from './page-theme.js';
 import decorateSectionAuthoring from './section-authoring.js';
+import { loadUiText } from './ui-text.js';
 
 export function moveAttributes(from, to, attributes) {
   const names = attributes || [...from.attributes].map(({ nodeName }) => nodeName);
@@ -119,11 +120,14 @@ async function loadTemplate(main) {
 
 async function loadEager(doc) {
   document.documentElement.lang = getLocale() || 'en';
+  // interface text from the placeholders sheet, loading alongside the page's own setup
+  const uiText = loadUiText();
   decorateTemplateAndTheme();
   decoratePageTheme();
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
+    await uiText;
     await loadTemplate(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);
