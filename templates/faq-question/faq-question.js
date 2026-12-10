@@ -30,7 +30,8 @@ function applyEntry(section, entry, path) {
  */
 export default async function decorate(main) {
   await loadCSS(`${window.hlx.codeBasePath}/templates/area-service/area-service.css`);
-  decorateArticle(main);
+  // FAQ question pages share the FAQ wording of Fetch Plans and have no Popular Areas
+  decorateArticle(main, { fetchPlans: 'fetch-plans-faq', popularAreas: null });
   const section = main.querySelector('.area-service-article');
   if (!section) return;
   section.classList.add('faq-question-article');
