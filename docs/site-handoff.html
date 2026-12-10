@@ -254,13 +254,20 @@
 </tbody>
 </table>
 </div>
-<h3>Content that repeats but is authored on each page</h3>
-<p>Two blocks hold the same kind of content on many pages but are typed into each page separately: <strong>Fetch Plans</strong> (149 pages) and <strong>Popular Areas</strong> (125 pages). Changing their wording everywhere is a bulk edit:</p>
-<ul>
-<li><strong>Short term:</strong> ask the assistant to make the same change across the folder (see <a href="#chat-full">full-fledged chat authoring</a>), then preview and publish the changed pages with the <a href="#bulk">Bulk app</a>.</li>
-<li><strong>Recommended:</strong> have a developer move the shared Fetch Plans copy into a <a href="#block-fragment">Fragment</a> (for example <code>/en/fragments/fetch-plans</code>) or into the template code, so the next change is a single edit.</li>
-</ul>
-<p>Page metadata that should be the same across a folder (for example a default social image for all area pages) can also be managed centrally with a bulk metadata sheet. This site doesn't use one yet; a developer can add it.</p>
+<h3>Content that repeats: shared copies</h3>
+<p>Fetch Plans and Popular Areas appear on many pages (149 and 125) but are edited in one place: a shared copy per language and wording, which the page templates insert. Edit the shared copy, then preview and publish it; every page that uses it changes.</p>
+<div class="table-scroll">
+<table>
+<thead><tr><th>Shared copy</th><th>Shown on</th></tr></thead>
+<tbody>
+<tr><td><code>/en/fragments/fetch-plans</code>, <code>/es/fragments/fetch-plans</code></td><td>City pages, in the sidebar</td></tr>
+<tr><td><code>/en/fragments/fetch-plans-faq</code>, <code>/es/fragments/fetch-plans-faq</code></td><td>FAQ question pages, in the sidebar</td></tr>
+<tr><td><code>/en/fragments/popular-areas</code>, <code>/es/fragments/popular-areas</code></td><td>City pages, after the article</td></tr>
+</tbody>
+</table>
+</div>
+<p>A page that has its own Fetch Plans or Popular Areas block shows that block instead, so one page can have its own version when it needs one. Shared copies are kept out of the site index and search, and are marked noindex in the <code>/metadata</code> sheet. Because they load in the browser, their text isn't in the HTML that crawlers without JavaScript read.</p>
+<p>The <code>/metadata</code> sheet also applies metadata across folders: it gives every page the company and website JSON-LD and marks FAQ entries and shared copies noindex. See <a href="https://www.aem.live/docs/bulk-metadata">bulk metadata</a>.</p>
 </section>
 
 <section id="design-system">

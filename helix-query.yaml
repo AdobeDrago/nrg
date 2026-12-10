@@ -6,6 +6,9 @@ indices:
     exclude:
       # Structured Content entries (FAQ questions) are data for other pages, not pages
       - /**/faq-entries/**
+      # shared copies of repeated blocks, inserted by the page templates
+      - /fragments/**
+      - /**/fragments/**
     target: /query-index.json
     properties:
       title:
