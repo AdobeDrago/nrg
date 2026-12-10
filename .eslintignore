@@ -2,5 +2,6 @@ helix-importer-ui
 *.min.js
 # vendored third-party code
 deps/
+plugins/martech/
 # condensed copy of the boilerplate's aem.js, kept as is
 scripts/aem.js

@@ -1,5 +1,6 @@
 import { getMetadata } from '../../scripts/aem.js';
 import { loadFragment } from '../fragment/fragment.js';
+import { recordMenuToggle } from '../../scripts/martech.js';
 import { getLocale, localePrefix, localizedHref } from '../../scripts/locale.js';
 import { isThemeLocked, setPageTheme } from '../../scripts/page-theme.js';
 
@@ -162,6 +163,7 @@ function buildMenu(section, header, planLink) {
 
   function setOpen(open) {
     toggle.setAttribute('aria-expanded', open);
+    if (window.innerWidth < 1024) recordMenuToggle(open ? 'open' : 'close');
     toggle.setAttribute('aria-label', open ? T.closeMenu : T.openMenu);
     menu.hidden = !open;
     overlay.hidden = !open;

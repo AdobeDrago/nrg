@@ -1,22 +1,45 @@
 import {
-  buildBlock, loadHeader, loadFooter, decorateIcons, decorateSections, decorateBlocks,
-  decorateTemplateAndTheme, waitForFirstImage, loadSection, loadSections, loadCSS,
-  getMetadata, toClassName,
+  buildBlock,
+  loadHeader,
+  loadFooter,
+  decorateIcons,
+  decorateSections,
+  decorateBlocks,
+  decorateTemplateAndTheme,
+  waitForFirstImage,
+  loadSection,
+  loadSections,
+  loadCSS,
+  getMetadata,
+  toClassName,
 } from './aem.js';
 import { getLocale } from './locale.js';
 import decoratePageTheme from './page-theme.js';
 import decorateSectionAuthoring from './section-authoring.js';
+import { initConsent } from './consent.js';
+import {
+  applyConsent, startMartech, enableEagerMartech, enableMartech, enableAdvertising,
+} from './martech.js';
 
 export function moveAttributes(from, to, attributes) {
   const names = attributes || [...from.attributes].map(({ nodeName }) => nodeName);
   names.forEach((attr) => {
     const value = from.getAttribute(attr);
-    if (value) { to?.setAttribute(attr, value); from.removeAttribute(attr); }
+    if (value) {
+      to?.setAttribute(attr, value);
+      from.removeAttribute(attr);
+    }
   });
 }
 
 export function moveInstrumentation(from, to) {
-  moveAttributes(from, to, [...from.attributes].map(({ nodeName }) => nodeName).filter((attr) => attr.startsWith('data-aue-') || attr.startsWith('data-richtext-')));
+  moveAttributes(
+    from,
+    to,
+    [...from.attributes]
+      .map(({ nodeName }) => nodeName)
+      .filter((attr) => attr.startsWith('data-aue-') || attr.startsWith('data-richtext-')),
+  );
 }
 
 async function loadFonts() {
@@ -83,7 +106,17 @@ function decorateButtons(main) {
     if (!strong && !em) return;
     p.className = 'button-wrapper';
     a.className = 'button';
-    if (strong && em) { a.classList.add('accent'); const outer = strong.contains(em) ? strong : em; outer.replaceWith(a); } else if (strong) { a.classList.add('primary'); strong.replaceWith(a); } else { a.classList.add('secondary'); em.replaceWith(a); }
+    if (strong && em) {
+      a.classList.add('accent');
+      const outer = strong.contains(em) ? strong : em;
+      outer.replaceWith(a);
+    } else if (strong) {
+      a.classList.add('primary');
+      strong.replaceWith(a);
+    } else {
+      a.classList.add('secondary');
+      em.replaceWith(a);
+    }
   });
 }
 
@@ -119,6 +152,13 @@ async function loadTemplate(main) {
 
 async function loadEager(doc) {
   document.documentElement.lang = getLocale() || 'en';
+  startMartech();
+  initConsent(applyConsent).catch((error) => {
+    applyConsent(null);
+    // eslint-disable-next-line no-console
+    console.warn('Cookie preferences could not load', error);
+  });
+
   decorateTemplateAndTheme();
   decoratePageTheme();
   const main = doc.querySelector('main');
@@ -126,6 +166,7 @@ async function loadEager(doc) {
     decorateMain(main);
     await loadTemplate(main);
     document.body.classList.add('appear');
+    enableEagerMartech();
     await loadSection(main.querySelector('.section'), waitForFirstImage);
   }
   try {
@@ -149,10 +190,14 @@ async function loadLazy(doc) {
     .catch((e) => console.error('failed to add JSON-LD', e));
   loadCSS(`${window.hlx.codeBasePath}/styles/lazy-styles.css`);
   loadFonts();
+  enableMartech();
 }
 
 function loadDelayed() {
-  window.setTimeout(() => import('./delayed.js'), 3000);
+  window.setTimeout(() => {
+    enableAdvertising();
+    import('./delayed.js');
+  }, 3000);
 }
 
 async function loadPage() {
