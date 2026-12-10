@@ -33,13 +33,13 @@ This site uses **DA (Document Authoring)** as the content source:
 
 ## OneTrust and Adobe tracking
 
-The default uses Peter’s bundled Adobe Web SDK (`window.alloy`) and Adobe Client Data Layer with either cookie banner. On localhost or AEM preview, open DevTools Console, filter for `[alloy]`, and reload. You can inspect SDK configuration and the explicit XDM page-view command (page title and URL) with Peter’s placeholder IDs. To verify delivery, set a real Adobe org and test datastream, grant Analytics in **Cookie preferences**, and check the Edge requests in Network. Use the footer to withdraw consent and confirm later link clicks produce no analytics events.
+On AEM preview (`*.aem.page`), the site uses the Adobe Client Data Layer and a simulated transport while either Adobe ID is blank or still a placeholder. The visitor’s banner choice controls when queued menu events are sent or discarded. Open DevTools Console and filter for `[consent-demo]` to see each action. Once both IDs are configured, preview uses Peter’s bundled Adobe Web SDK. To verify Edge delivery, grant Analytics in **Cookie preferences** and inspect the requests in Network.
 
 The site initializes the plugin in the eager phase, runs its native Target and lazy data-layer hooks, and loads configured Launch containers in the delayed phase once advertising is allowed. The plugin’s automatic page-view option is disabled because Peter’s explicit page view owns that event. On pages with `target` metadata, the plugin handles fetching, applying, and reporting propositions when both collection and personalization are allowed. Changing that permission on a Target page reloads it so the plugin initializes with the saved choice. Withdrawing advertising after a container loads also reloads the page to release its listeners.
 
 Set the integration values in [scripts/martech-config.js](scripts/martech-config.js).
 
-To test queued mobile menu events locally, open [the local queue demo](http://localhost:3000/index?cookiebanner=1&simulateTracking=1) in a fresh private session. Set the viewport below 1024 px. Open DevTools Network, filter for `navigationMenuToggle`, and open and close the hamburger menu twice before choosing cookies. The Adobe Client Data Layer records each menu change immediately. The local simulator makes zero event requests until you enable **Analytics** in Cookie preferences, then makes four requests with `action=open`, `close`, `open`, and `close`, in order. Repeat in a fresh session using **Necessary only**, then grant Analytics from the footer. The earlier menu events are discarded. Omit `simulateTracking=1` to exercise the bundled Adobe SDK instead.
+To test the queue, open the AEM branch preview with placeholder IDs or [the local queue demo](http://localhost:3000/index?cookiebanner=1&simulateTracking=1) in a fresh private session. Set the viewport below 1024 px. Open DevTools Network, filter for `navigationMenuToggle`, and open and close the hamburger menu twice before choosing cookies. The Adobe Client Data Layer records each menu change immediately. The simulator makes zero menu requests until you enable **Analytics** in Cookie preferences, then makes four same-origin requests with actions `open`, `close`, `open`, and `close`, in order. Repeat in a fresh session using **Necessary only**, then grant Analytics from the footer. The earlier menu events are discarded. On localhost, omit `simulateTracking=1` to exercise the bundled Adobe SDK.
 
 | Setting | Purpose |
 | --- | --- |
@@ -48,7 +48,7 @@ To test queued mobile menu events locally, open [the local queue demo](http://lo
 | `launchUrls` | Adobe Tags container URLs. Configure their rules to honor current OneTrust groups. Web SDK extensions should use the existing self-hosted `alloy` instance. |
 | `onBeforeEventSend`, `edgeConfigOverrides` | Customize Target parameters, Analytics variables, datastream, datasets, report suites, and the Target property token. |
 | `groups` | NRG’s category mapping. Advertising requires both `C0001` and `C0004` by default. |
-| `simulateTracking` | Defaults to `false`. Explicitly set it to `true` for an offline walkthrough with same-origin `consent-demo.json` requests. |
+| `simulateTracking` | Set to `true` to force simulated tracking. The default `false` allows AEM preview to select the transport using the Adobe IDs. |
 
 ## Style system and dark mode
 

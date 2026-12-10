@@ -29,6 +29,18 @@ function startPage() {
   tracking.enableMartech();
 }
 
+it('selects demo transport on AEM preview until both Adobe IDs are configured', async () => {
+  const { shouldSimulateTracking } = await import('../../../scripts/martech-config.js');
+  const preview = new URL('https://aem-martech--nrg--adobedrago.aem.page/en/');
+  const realIds = { orgId: 'test@AdobeOrg', datastreamId: 'test-datastream' };
+  expect(shouldSimulateTracking(config, preview)).toBe(true);
+  expect(shouldSimulateTracking({ ...config, orgId: realIds.orgId }, preview)).toBe(true);
+  expect(shouldSimulateTracking({ ...config, datastreamId: realIds.datastreamId }, preview)).toBe(true);
+  expect(shouldSimulateTracking({ ...config, ...realIds }, preview)).toBe(false);
+  expect(shouldSimulateTracking(config, new URL('https://example.com/?simulateTracking=1'))).toBe(false);
+  expect(shouldSimulateTracking(config, new URL('http://localhost/?simulateTracking=1'))).toBe(true);
+});
+
 it('records one demo page view, counts clicks only while analytics is enabled, and gates ads', async () => {
   config.simulateTracking = true;
   startPage();

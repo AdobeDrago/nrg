@@ -3,7 +3,7 @@ import {
   // eslint-disable-next-line import/no-relative-packages, import/no-unresolved
 } from '../plugins/martech/src/index.js';
 import { getMetadata } from './aem.js';
-import config from './martech-config.js';
+import config, { shouldSimulateTracking } from './martech-config.js';
 
 const pageViewType = 'web.webpagedetails.pageViews';
 const menuToggleEvent = 'navigationMenuToggle';
@@ -144,9 +144,7 @@ export function startMartech() {
   initialized = (async () => {
     // On Target pages use the CMP's initial snapshot, including a returning visitor's choice.
     if (targetPage) await cmpReady;
-    const localSimulation = window.location.hostname === 'localhost'
-      && new URLSearchParams(window.location.search).get('simulateTracking') === '1';
-    if (config.simulateTracking || localSimulation) {
+    if (shouldSimulateTracking(config, window.location)) {
       demo = await import('./martech-demo.js');
       demo.installDemoAlloy();
     }
