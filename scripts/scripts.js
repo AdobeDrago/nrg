@@ -49,15 +49,14 @@ export function moveInstrumentation(from, to) {
     to,
     [...from.attributes]
       .map(({ nodeName }) => nodeName)
-      .filter((attr) => attr.startsWith('data-aue-') || attr.startsWith('data-richtext-'))
+      .filter((attr) => attr.startsWith('data-aue-') || attr.startsWith('data-richtext-')),
   );
 }
 
 async function loadFonts() {
   await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
   try {
-    if (!window.location.hostname.includes('localhost'))
-      sessionStorage.setItem('fonts-loaded', 'true');
+    if (!window.location.hostname.includes('localhost')) sessionStorage.setItem('fonts-loaded', 'true');
   } catch {
     // sessionStorage unavailable (e.g. private mode): fonts just load later next time
   }
@@ -70,9 +69,8 @@ const isConsentGiven = new Promise((resolve) => {
 
 window.OptanonWrapper = function OptanonWrapper() {
   const { OnetrustActiveGroups } = window;
-  const hasConsent =
-    !!OnetrustActiveGroups &&
-    (OnetrustActiveGroups.includes('C0002') || OnetrustActiveGroups.includes('C0004'));
+  const hasConsent = !!OnetrustActiveGroups
+    && (OnetrustActiveGroups.includes('C0002') || OnetrustActiveGroups.includes('C0004'));
   resolveConsent(hasConsent);
 
   // DEMO: simple boolean consent on live changes.
@@ -116,8 +114,7 @@ function buildAutoBlocks(main) {
 function decorateImageLinks(main) {
   main.querySelectorAll('a[href*="/icons/"]').forEach((a) => {
     const url = new URL(a.href, window.location);
-    if (!url.pathname.startsWith('/icons/') || !/\.(png|jpe?g|gif|webp|svg)$/i.test(url.pathname))
-      return;
+    if (!url.pathname.startsWith('/icons/') || !/\.(png|jpe?g|gif|webp|svg)$/i.test(url.pathname)) return;
     const parent = a.parentElement;
     if (parent.textContent.trim() !== a.textContent.trim()) return;
     const text = a.textContent.trim();
@@ -240,7 +237,7 @@ async function loadEager(doc) {
     {
       launchUrls: LAUNCH_URLS,
       personalization: !!getMetadata('target') && isConsentGiven,
-    }
+    },
   );
 
   decorateTemplateAndTheme();
