@@ -1,0 +1,15 @@
+# Node modules and system directories
+node_modules/
+.github/
+.vscode/
+
+# Build and lock artifacts
+package-lock.json
+yarn.lock
+
+# Media and third-party vendor assets
+*.png
+*.svg
+*.jpg
+*.jpeg
+*.gif
