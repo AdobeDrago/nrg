@@ -171,11 +171,11 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
     <p class="crumb"><a href="./">NRG docs</a></p>
     <p class="eyebrow">Everything Energy · Document Authoring (DA)</p>
     <h1>Adding a new provider</h1>
-    <p class="lede">How to put a new electricity provider on the site: its own page, its plans in the plans sheet, and links from the pages where providers are listed. Written for marketers using DA for the first time.</p>
+    <p class="lede">How to put a new electricity provider on the site: its details, its own page, its plans in the plans sheet, and links from the pages where providers are listed. Written for marketers using DA for the first time.</p>
     <div class="facts">
       <span><b>Time:</b> about 1–2 hours for English, plus the Spanish copy</span>
       <span><b>You need:</b> edit access to <a href="https://da.live/#/adobedrago/nrg" target="_blank" rel="noopener">da.live/#/adobedrago/nrg</a></span>
-      <span><b>Help from a developer:</b> one small code change (step 1)</span>
+      <span><b>Help from a developer:</b> none</span>
     </div>
   </header>
 
@@ -185,8 +185,8 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
       <ol>
         <li><a href="#basics"><span class="n">—</span>DA in five minutes</a></li>
         <li><a href="#gather"><span class="n">—</span>What to gather first</a></li>
-        <li><a href="#developer"><span class="n">1</span>Ask a developer to register the brand</a></li>
-        <li><a href="#logo"><span class="n">2</span>Upload the logo</a></li>
+        <li><a href="#logo"><span class="n">1</span>Upload the logo</a></li>
+        <li><a href="#entry"><span class="n">2</span>Create the provider entry</a></li>
         <li><a href="#page"><span class="n">3</span>Create the provider page</a></li>
         <li><a href="#plans"><span class="n">4</span>Add the plans to the sheet</a></li>
         <li><a href="#links"><span class="n">5</span>List the provider on the site</a></li>
@@ -223,9 +223,10 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
         <ul class="plain">
           <li><b>Provider name</b>, written exactly as the brand writes it (for example <i>Green Mountain Energy</i>).</li>
           <li><b>Page name for the address</b>: short, lower case, words joined with hyphens (for example <code>green-mountain</code>). It becomes <code>/en/providers/green-mountain</code>, so choose it carefully; changing it later breaks links.</li>
+          <li><b>Brand code</b>: two to four capital letters that link the provider's plans to it (the current ones are <code>RE</code>, <code>CE</code>, <code>PW</code>, <code>GM</code> and <code>DE</code>), for example <code>XE</code>.</li>
           <li><b>Logo</b> as a PNG with a transparent background, at least 520 pixels wide.</li>
           <li><b>Hero image</b> for the top of the provider page (the existing pages use the logo on a soft background, about 1000 × 550 pixels).</li>
-          <li><b>Page copy</b>: a short introduction, three to six benefits or features (a title and a paragraph each), and contact details with a phone number and opening hours.</li>
+          <li><b>Page copy</b>: a short introduction, three to six benefits or features (a title and a paragraph each), and contact details: a phone number, opening hours and a sentence that introduces them.</li>
           <li><b>Plan details</b> for every plan: name, term, price per kWh, the estimated monthly bill at 1,000 kWh, renewable percentage, a one-line highlight, and links to the Electricity Facts Label (EFL) and to enrollment.</li>
           <li><b>Where the plans are sold</b>: all of Texas, certain utility areas (such as Oncor or CenterPoint), or a list of ZIP codes.</li>
           <li><b>Spanish translations</b> of the page copy and plan text, if the provider will also appear on the Spanish site.</li>
@@ -233,35 +234,48 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
       </section>
 
       <!-- STEP 1 -->
-      <section id="developer">
-        <div class="sec-head"><span class="num">1</span><h2>Ask a developer to register the brand</h2></div>
-        <p class="who">Who: a developer · When: first, because it takes a code release</p>
-        <div class="stop">
-          <strong>Do this before anything else</strong>
-          <p>The plan cards in ZIP search results only know the five current providers (Reliant, Cirro Energy, Discount Power, Green Mountain Energy and Direct Energy). A new provider's plans will still appear, but <b>without its logo and without the customer-service line</b> until a developer adds the brand to the site's code.</p>
-        </div>
-        <p>Send the developer:</p>
-        <ul class="plain">
-          <li>the provider name as it should appear on the cards;</li>
-          <li>a two-letter brand code you'll use in the sheet (the current ones are <code>RE</code>, <code>CE</code>, <code>PW</code>, <code>GM</code> and <code>DE</code>), for example <code>XE</code>;</li>
-          <li>the customer-service hours to show on each card, for example <i>Weekdays, 8 a.m. – 5 p.m. CST</i>.</li>
-        </ul>
-        <p class="caption">For the developer: add an entry to <code>BRANDS</code> in <code>blocks/plan-cards/plan-cards.js</code> (name, hours, and a name pattern), then merge to <code>main</code>. All cards share one phone number, <code>BRAND_PHONE</code>.</p>
-        <p>You can carry on with steps 2 to 5 while you wait. Just don't publish the plans until the code change is live.</p>
-      </section>
-
-      <!-- STEP 2 -->
       <section id="logo">
-        <div class="sec-head"><span class="num">2</span><h2>Upload the logo</h2></div>
+        <div class="sec-head"><span class="num">1</span><h2>Upload the logo</h2></div>
         <p class="who">Who: you · Where: the <code>media/providers</code> folder in DA</p>
         <ol class="steps">
           <li>In DA, open the site's top folder (<a href="https://da.live/#/adobedrago/nrg" target="_blank" rel="noopener">adobedrago / nrg</a>), then <code>media</code>, then <code>providers</code>.</li>
           <li>Rename your logo file to the page name followed by <code>-logo.png</code>, for example <code>green-mountain-logo.png</code>. This matches the five logos already there.</li>
           <li>Drag the file from your computer into the DA folder window. It appears in the list once uploaded.</li>
         </ol>
+        <p>The logo's address is <code>https://content.da.live/adobedrago/nrg/media/providers/</code> followed by the file name. You'll need it in step 2.</p>
         <div class="note">
           <strong>Images inside pages</strong>
           <p>You don't have to upload other images to a folder first. When you drag an image straight into a document, DA uploads it for you and stores it next to that page.</p>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section id="entry">
+        <div class="sec-head"><span class="num">2</span><h2>Create the provider entry</h2></div>
+        <p class="who">Who: you · Where: the <code>en/provider-entries</code> folder in DA</p>
+        <p>A provider entry is a short form that keeps the provider's details in one place. The site reads it to fill in the top of the provider page, the contact band, the provider's logo, phone number and hours on the plan cards, and the company details search engines read.</p>
+        <ol class="steps">
+          <li>In DA, open <code>en</code>, then <code>provider-entries</code>. There is one entry per provider.</li>
+          <li>Click <b>+</b>, choose <b>Document</b>, and give it the <b>same page name</b> you'll give the provider page (for example <code>green-mountain</code>). Pick the <b>provider</b> schema. A form opens instead of the usual document editor.</li>
+          <li>Fill in the fields as described below. To see a finished one, open <code>green-mountain</code> in the same folder in another tab.</li>
+          <li>Click <b>Preview</b>.</li>
+        </ol>
+
+        <h3>Field by field</h3>
+        <div class="ref wide">
+          <table>
+            <thead><tr><th>Field</th><th>What to enter</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Brand code <span class="req">required</span></td><td>The provider's code. Use the same code in the plans sheet's <code>brand</code> column (step 4), so the plan cards find this entry.</td><td class="ex">GM</td></tr>
+              <tr><td>Name <span class="req">required</span></td><td>The provider name, written exactly as the brand writes it. It's the heading at the top of the provider page.</td><td class="ex">Green Mountain Energy</td></tr>
+              <tr><td>Logo <span class="req">required</span></td><td>The address of the logo from step 1, and its alt text: what the logo says.</td><td class="ex">…/media/providers/green-mountain-logo.png<br>Green Mountain Energy</td></tr>
+              <tr><td>Introduction</td><td>Two or three sentences under the name at the top of the provider page.</td><td class="ex">Since 1997, Green Mountain Energy has…</td></tr>
+              <tr><td>Phone <span class="req">required</span></td><td>The customer service number, written as <code>(000) 000-0000</code>. Shown on the plan cards and in the contact band.</td><td class="ex">(833) 314-1770</td></tr>
+              <tr><td>Support hours</td><td>When the phone line is open, one item per schedule; add a second item for a second schedule. Shown on the plan cards and in the contact band. Leave it empty if the provider doesn't publish its hours.</td><td class="ex">Weekdays 7 a.m. – 10 p.m. CT<br>Saturday 9 a.m. – 5 p.m. CT</td></tr>
+              <tr><td>Contact heading</td><td>The heading of the contact band.</td><td class="ex">Contact Green Mountain Energy</td></tr>
+              <tr><td>Contact text</td><td>The sentence in the contact band before the hours and the phone number.</td><td class="ex">Our customer service agents are available to help.</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -278,6 +292,10 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
           <li>Close the Reliant tab without changing anything.</li>
           <li>Now replace Reliant's content with the new provider's, section by section, as shown below.</li>
         </ol>
+        <div class="note">
+          <strong>The hero and the contact band come from the entry</strong>
+          <p>On the site, the name, introduction and logo at the top of the page and the whole contact band are filled in from the provider entry with the same page name. Still replace Reliant's text in those two blocks: it shows for a moment while the page loads, and stays if the entry can't be found.</p>
+        </div>
 
         <h3>Section by section</h3>
         <p><b>Secondary nav.</b> The first block is an empty table named <i>Secondary Nav</i>. Leave it as it is; it shows the menu bar under the header.</p>
@@ -331,7 +349,7 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
         <h3>Preview it</h3>
         <ol class="steps">
           <li>Click <b>Preview</b> at the top right of the editor. The test page opens in a new tab.</li>
-          <li>Read the whole page. Check the logo, every card, the phone number and the tab title.</li>
+          <li>Read the whole page. Check the logo, every card, the phone number, the hours and the tab title.</li>
           <li>Search the page for "Reliant" (<b>Ctrl + F</b>) to catch anything you missed.</li>
         </ol>
       </section>
@@ -371,7 +389,7 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
               <tr><td>eflUrl</td><td>Full link to the plan's Electricity Facts Label. Adds an "Electricity Facts Label" link to the card.</td><td class="ex">https://…/efl.pdf</td></tr>
               <tr><td>enrollUrl</td><td>Where "Choose this plan" goes: the provider's enrollment page, or the provider page you made in step 3.</td><td class="ex">/en/providers/green-mountain</td></tr>
               <tr><td>sort</td><td>Display order, lowest first. Look at the numbers already used and pick ones that place the new plans where you want them.</td><td class="ex">103</td></tr>
-              <tr><td>brand</td><td>The two-letter brand code from step 1. It links the plan to its logo and customer-service hours.</td><td class="ex">GM</td></tr>
+              <tr><td>brand</td><td>The brand code from the provider entry (step 2). It links the plan to the provider's logo, phone number and hours. If it's empty, the plan is matched by the <code>provider</code> name instead.</td><td class="ex">GM</td></tr>
               <tr><td>searchFocus</td><td>Optional filter tags, separated by commas. Each tag becomes a filter button above the results. Reuse existing tags where you can, such as <i>Renewable Option</i>, <i>Long-term</i>, <i>Short-term</i>, <i>Autopay</i>, <i>Higher Usage</i>, <i>Lower Usage</i> or <i>Perks and Rewards</i>.</td><td class="ex">Renewable Option,Long-term</td></tr>
             </tbody>
           </table>
@@ -388,25 +406,24 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
           <li>Open the test plans page with a ZIP where the plans should appear, for example <a href="https://main--nrg--adobedrago.aem.page/en/plans?zip=75001" target="_blank" rel="noopener">…/en/plans?zip=75001</a> (Addison, Oncor). Change the five digits at the end to try other ZIPs.</li>
           <li>Check each new card: name, price, term, highlight, badge, both links and the filter buttons. Also check a ZIP where the plans should <i>not</i> appear.</li>
         </ol>
-        <p class="caption">Until the developer's change from step 1 is live, the new cards have no logo and no phone line. That's expected.</p>
+        <p class="caption">The plan cards find providers in a list of published entries, so the new cards show no logo, phone number or hours until the provider entry is published (step 7). That's expected.</p>
       </section>
 
       <!-- STEP 5 -->
       <section id="links">
         <div class="sec-head"><span class="num">5</span><h2>List the provider on the site</h2></div>
-        <p class="who">Who: you · Where: four kinds of pages</p>
+        <p class="who">Who: you · Where: three kinds of pages</p>
         <p>The new page isn't linked from anywhere yet. Add the provider wherever the other providers appear. In each place, copy an existing provider's row or entry and edit it, so the layout stays the same.</p>
         <div class="places wide">
           <div class="place"><b>Providers landing page</b><span>The <i>Provider List</i> block: one row per provider with the logo on the left, and a description, two bullet points and a "Learn more" link on the right.</span><code class="path">en/providers/index</code></div>
           <div class="place"><b>Homepage logo strip</b><span>The <i>Provider Cards</i> block under "Featured providers": the logo, name, a line of copy and a "View plans" link.</span><code class="path">en/index</code></div>
           <div class="place"><b>Footer</b><span>The "Providers" list. Add a bullet linking the name to the new page.</span><code class="path">en/footer</code></div>
-          <div class="place"><b>Plan card logos</b><span>The last row of the <i>Plan Cards</i> block holds only logos. Drag the new logo into that row, next to the others.</span><code class="path">en/plans · en/personalized/92677</code></div>
         </div>
         <div class="note">
-          <strong>The logo's alt text matters here</strong>
-          <p>On the plans pages, the site matches each logo to its plans by the logo's alt text. Set it to the provider's name, in English, exactly as you gave it to the developer. Right-click the image in DA to edit its alt text.</p>
+          <strong>No change to the plans pages</strong>
+          <p>The plan cards take each provider's logo from its entry. The row of logos at the bottom of the <i>Plan Cards</i> block only stands in for a provider without an entry, so the new logo doesn't need to go there.</p>
         </div>
-        <p>The site also has a set of pages without <code>en</code> in their address (the top-level <code>index</code>, <code>footer</code>, <code>plans</code>, <code>personalized/92677</code> and <code>data/plans</code>). If those are still in use, make the same changes there.</p>
+        <p>The site also has a set of pages without <code>en</code> in their address (the top-level <code>index</code>, <code>footer</code> and <code>data/plans</code>). If those are still in use, make the same changes there.</p>
         <p>Preview each page you changed.</p>
       </section>
 
@@ -414,15 +431,16 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
       <section id="spanish">
         <div class="sec-head"><span class="num">6</span><h2>Make the Spanish version</h2></div>
         <p class="who">Who: you, with the translations · Where: the <code>es</code> folder</p>
-        <p>The Spanish site is a separate set of documents under <code>es</code>. Repeat steps 3 to 5 there:</p>
+        <p>The Spanish site is a separate set of documents under <code>es</code>. Repeat steps 2 to 5 there:</p>
         <ol class="steps">
+          <li><b>Entry:</b> in <code>es/provider-entries</code>, create an entry with the <b>same page name</b>. Keep the brand code, name, phone number and logo address as in English; translate the introduction, the support hours, the contact heading and text, and the logo's alt text if it has words to translate.</li>
           <li><b>Page:</b> in <code>es/providers</code>, create a document with the <b>same page name</b> as the English one (for example <code>green-mountain</code>). Copy in the content of <code>es/providers/reliant</code> and replace it with the translated copy. Change the back link at the top to point to <code>/es/providers/</code>.</li>
           <li><b>Plans:</b> add the same rows to the Spanish sheet, <a href="https://da.live/sheet#/adobedrago/nrg/es/data/plans" target="_blank" rel="noopener">es/data/plans</a>, with the plan text translated and <code>enrollUrl</code> pointing to the <code>/es/…</code> page. Keep the <code>brand</code> code the same.</li>
-          <li><b>Listings:</b> update <code>es/providers/index</code>, <code>es/index</code>, <code>es/footer</code>, <code>es/plans</code> and <code>es/personalized/92677</code>.</li>
+          <li><b>Listings:</b> update <code>es/providers/index</code>, <code>es/index</code> and <code>es/footer</code>.</li>
         </ol>
         <div class="note">
           <strong>Keep brand names in English</strong>
-          <p>Logo alt text and the provider name stay in English on Spanish pages. They're brand names, and the plans page matches them in English.</p>
+          <p>The provider's name stays in English in the Spanish entry and the Spanish plans sheet. It's a brand name, and the plan cards match it in English.</p>
         </div>
       </section>
 
@@ -431,24 +449,24 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
         <div class="sec-head"><span class="num">7</span><h2>Check and publish</h2></div>
         <p>Publish in this order, so a visitor never lands on a link to a page that isn't live yet:</p>
         <ol class="steps">
-          <li>Confirm with the developer that the brand change from step 1 is live.</li>
+          <li>Publish the provider entries (English and Spanish). The plan cards list a provider once its entry is published.</li>
           <li>Publish the provider pages (English and Spanish).</li>
           <li>Publish the plans sheets (English and Spanish).</li>
           <li>Publish the pages that link to the provider: the Providers landing pages, the homepages, the footers and the plans pages.</li>
-          <li>Open the live site in a private browser window and repeat the checks: the provider page, a ZIP search, the homepage strip and the footer link.</li>
+          <li>Open the live site in a private browser window and repeat the checks: the provider page, a ZIP search (logo, phone number and hours on the new cards), the homepage strip and the footer link.</li>
         </ol>
 
         <h3>Final checklist</h3>
         <p class="progress" id="progress" aria-live="polite"></p>
         <ul class="checklist" id="checklist">
-          <li><label><input type="checkbox" id="c1"><span>Developer has added the brand code and it's live</span></label></li>
-          <li><label><input type="checkbox" id="c2"><span>Logo uploaded to <code>media/providers</code></span></label></li>
+          <li><label><input type="checkbox" id="c1"><span>Logo uploaded to <code>media/providers</code></span></label></li>
+          <li><label><input type="checkbox" id="c2"><span>English provider entry created, with the brand code the plans sheet uses</span></label></li>
           <li><label><input type="checkbox" id="c3"><span>English provider page created, with no Reliant text left</span></label></li>
           <li><label><input type="checkbox" id="c4"><span>Metadata title, description and image filled in</span></label></li>
           <li><label><input type="checkbox" id="c5"><span>Plans added to <code>en/data/plans</code> and tested with a ZIP search</span></label></li>
           <li><label><input type="checkbox" id="c6"><span>Added to the Providers landing page, homepage strip and footer</span></label></li>
-          <li><label><input type="checkbox" id="c7"><span>Logo added to the Plan Cards logo row, with alt text set to the provider name</span></label></li>
-          <li><label><input type="checkbox" id="c8"><span>Spanish page, sheet rows and listings done</span></label></li>
+          <li><label><input type="checkbox" id="c7"><span>Spanish entry, page, sheet rows and listings done</span></label></li>
+          <li><label><input type="checkbox" id="c8"><span>Entries published before the pages and sheets</span></label></li>
           <li><label><input type="checkbox" id="c9"><span>Everything previewed and checked</span></label></li>
           <li><label><input type="checkbox" id="c10"><span>Published in order and checked on the live site</span></label></li>
         </ul>
@@ -470,11 +488,15 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
           <details>
             <summary>The plan card has no logo or no phone line</summary>
             <div>
-              <p>Either the developer's change from step 1 isn't live yet, the <code>brand</code> column doesn't match the code you agreed, or the logo is missing from the Plan Cards logo row (or its alt text doesn't match the provider name).</p>
+              <p>Check that the provider entry is published: the plan cards only list published entries. Then check that the plan's <code>brand</code> column matches the entry's brand code (or, if <code>brand</code> is empty, that the <code>provider</code> column matches the entry's name).</p>
             </div>
           </details>
           <details>
-            <summary>Prices show "cents/kWh" twice, or "$$"</summary>
+            <summary>The provider page shows the wrong name, phone number or hours</summary>
+            <div><p>The top of the page and the contact band come from the provider entry with the same page name. Check that the entry's file name matches the page name exactly (for example both <code>green-mountain</code>), and that the entry was previewed (test site) or published (live site) after your last change.</p></div>
+          </details>
+          <details>
+            <summary>Prices show "cents/kWh" twice, or "$"</summary>
             <div><p>Remove the units and symbols from the sheet cell; enter the number only.</p></div>
           </details>
           <details>
@@ -487,7 +509,7 @@ footer.end { margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--li
           </details>
           <details>
             <summary>I need to take a provider down</summary>
-            <div><p>Remove its rows from both plans sheets and its entries from the listing pages, then publish those. Then ask a developer or site admin to unpublish the provider page, so old links don't land on it.</p></div>
+            <div><p>Remove its rows from both plans sheets and its entries from the listing pages, then publish those. Then ask a developer or site admin to unpublish the provider page and its two provider entries, so old links don't land on the page.</p></div>
           </details>
         </div>
       </section>
