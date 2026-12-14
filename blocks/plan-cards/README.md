@@ -3,7 +3,7 @@
 List of electricity plan cards. It has two modes:
 
 - **Authored** (no `?zip=` in the URL): shows the plan cards written in the block.
-- **ZIP results** (`?zip=75001` and similar): replaces the authored cards with the plans for that ZIP from `<locale>/data/plans.json` (sheets `zips` and `plans`). Each card shows the provider's logo, taken from the block's logo row.
+- **ZIP results** (`?zip=75001` and similar): replaces the authored cards with the plans for that ZIP from `<locale>/data/plans.json` (sheets `zips` and `plans`). Each card shows its provider's logo, customer service number and hours from the provider's entry (`/<locale>/provider-entries/<name>`, see below).
 
 ## Authoring in DA
 
@@ -13,11 +13,15 @@ Create a one-column block table named `Plan Cards`.
 |---|---|---|
 | 1 | Intro: heading + paragraph | yes |
 | 2 … n | One plan card per row: Heading 3 (plan name), rate (e.g. `9.9 cents/kWh`), term (e.g. `12-month fixed term`), provider name, description line(s), link (CTA). The first card gets the "Best Value" badge. | at least one |
-| last | **Logo row**: one image per provider, nothing else in the row | yes, for ZIP results |
+| last | **Logo row**: one image per provider, nothing else in the row | no: stand-in logos for providers without an entry |
 
-### Logo row
+## Providers
 
-Put the five provider logos in **one row, as images only** (no text in the row). The block identifies each logo by its **alt text**, which must contain the provider's name:
+ZIP-result cards read providers from their Structured Content entries (schema `provider`), listed in `/provider-index.json` (published entries only; see `helix-query.yaml`). A plan's provider is the entry whose brand code matches the plan's `brand` column, or, when `brand` is empty, whose name matches the `provider` column. The card shows the entry's logo, phone number (as a `tel:` link) and support hours, one line each. A plan without a matching entry gets a card without the contact line, and its logo from the logo row if there is one.
+
+### Logo row (optional)
+
+The logo row only stands in for providers without an entry. Put the logos in **one row, as images only** (no text in the row). The block identifies each logo by its **alt text**, which must contain the provider's name:
 
 | Alt text | Original file |
 |---|---|
@@ -44,7 +48,7 @@ Put the five provider logos in **one row, as images only** (no text in the row).
 +---------------------------------------------------------------+
 ```
 
-- The logo row is never shown as a row. The block removes it and uses the logos on the ZIP-result cards.
+- The logo row is never shown as a row. The block removes it and uses its logos for providers without an entry.
 - Keep the provider names in the alt text untranslated on Spanish pages: they are brand names, and the block matches them in English.
-- A provider with no logo in the row gets a card without a logo.
+- A provider with neither an entry nor a logo in the row gets a card without a logo.
 - The logos display at up to 130px wide. Use images at least 260px wide; the originals are 520px.

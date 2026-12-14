@@ -2,7 +2,7 @@
 
 Page hero for the provider pages and the areas-of-service landing page: optional back link, heading, intro copy and an image.
 
-- **Default** (`Provider Hero`): a provider detail page when cell 1 starts with a back link (e.g. `All Providers`), or the providers landing page when it doesn't.
+- **Default** (`Provider Hero`): a provider detail page when cell 1 starts with a back link (e.g. `All Providers`), or the providers landing page when it doesn't. On a provider detail page (`/<locale>/providers/<name>`) the heading, intro and image are replaced by the name, description and logo of the provider entry `/<locale>/provider-entries/<name>` once it loads; the authored copy stays when there is no entry.
 - **`Provider Hero (areas)`**: the areas-of-service landing page. Adds the ZIP search under the intro and can show a different image on mobile.
 
 ## Authoring in DA

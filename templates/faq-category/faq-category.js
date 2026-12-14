@@ -1,5 +1,23 @@
 import { toClassName } from '../../scripts/aem.js';
 import { localePrefix } from '../../scripts/locale.js';
+import { uiText } from '../../scripts/ui-text.js';
+
+// the placeholders sheet overrides these defaults (keys 'faq-category-<key>')
+const LABELS = {
+  en: {
+    allFaqs: 'All FAQs',
+    backToTop: 'Back to top',
+    showCategories: 'Show all FAQ categories',
+    questionsNav: 'Questions in this category',
+  },
+  es: {
+    allFaqs: 'Todas las preguntas frecuentes',
+    backToTop: 'Volver arriba',
+    showCategories: 'Mostrar todas las categorías',
+    questionsNav: 'Preguntas de esta categoría',
+  },
+};
+const T = () => uiText('faq-category', LABELS);
 
 const BACK_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>';
 const UP_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 20V7.8l5.6 5.6L20 12l-8-8-8 8 1.4 1.4L11 7.8V20z"/></svg>';
@@ -35,7 +53,7 @@ function buildTitle(h1, list) {
   toggle.className = 'faq-category-toggle';
   toggle.setAttribute('aria-expanded', 'false');
   toggle.setAttribute('aria-controls', id);
-  toggle.setAttribute('aria-label', 'Show all FAQ categories');
+  toggle.setAttribute('aria-label', T().showCategories);
   toggle.innerHTML = CHEVRON;
   const setOpen = (open) => {
     toggle.setAttribute('aria-expanded', String(open));
@@ -73,7 +91,7 @@ function buildItems(nodes) {
 function buildNav(items) {
   const nav = document.createElement('nav');
   nav.className = 'faq-category-nav';
-  nav.setAttribute('aria-label', 'Questions in this category');
+  nav.setAttribute('aria-label', T().questionsNav);
   const ul = document.createElement('ul');
   const links = items.map((item) => {
     const a = document.createElement('a');
@@ -121,7 +139,7 @@ export default function decorate(main) {
     first.remove();
   } else {
     back = document.createElement('a');
-    back.textContent = 'All FAQs';
+    back.textContent = T().allFaqs;
   }
   back.href = `${localePrefix()}/faqs`;
   // keep the secondary nav (authored or auto-blocked) above the back pill
@@ -144,7 +162,7 @@ export default function decorate(main) {
 
   const top = document.createElement('a');
   top.href = '#';
-  top.textContent = 'Back to top';
+  top.textContent = T().backToTop;
   top.addEventListener('click', (e) => {
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -183,6 +183,9 @@ main .plan-cards-wrapper { background: var(--color-surface-subtle); }
   border-top: var(--border-width-thin) solid var(--color-border-divider);
   color: var(--color-text-secondary);
   font-size: 13px;
+
+  /* room for the phone and two lines of hours, so the buttons line up across a row */
+  min-height: calc(3lh + 2 * 2px);
 }
 
 .plan-cards .plan-contact a:any-link {

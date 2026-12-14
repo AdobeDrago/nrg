@@ -1,5 +1,9 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import { localePrefix } from '../../scripts/locale.js';
+import { fill, uiText } from '../../scripts/ui-text.js';
+import {
+  loadProviders, providerOf, sameProvider, telHref,
+} from '../../scripts/providers.js';
 
 const RATE = /^\$|\d\s*(cents|¢)|\/\s*kwh/i;
 const TERM = /\b\d+[\s-]*(month|mo|year|yr)s?\b|\bterm\b/i;
@@ -13,17 +17,21 @@ const LABELS = {
     efl: 'Electricity Facts Label',
     filter: 'Filter plans',
     allPlans: 'All plans',
-    count: (n) => `${n} plan${n === 1 ? '' : 's'}`,
-    rate: (price) => `${price} cents/kWh`,
+    countOne: '1 plan',
+    count: '{count} plans',
+    rate: '{price} cents/kWh',
     monthToMonth: 'Month to month',
-    term: (months, type) => `${months}-month ${type} term`,
-    types: { fixed: 'fixed', variable: 'variable', indexed: 'indexed' },
-    estimate: (amount) => `Est. $${amount}/mo at 1,000 kWh`,
-    renewable: (pct) => `${pct}% renewable`,
-    title: (zip) => `Electricity Plans for ZIP ${zip}`,
+    term: '{months}-month {type} term',
+    typeFixed: 'fixed',
+    typeVariable: 'variable',
+    typeIndexed: 'indexed',
+    estimate: 'Est. {amount}/mo at 1,000 kWh',
+    renewable: '{pct}% renewable',
+    title: 'Electricity Plans for ZIP {zip}',
     home: 'Home',
     sorry: 'Sorry we currently do not offer residential electricity products in your area.',
-    areas: ['Go to our ', 'Areas of Service', ' page to see which areas are covered.'],
+    areas: 'Go to our {link} page to see which areas are covered.',
+    areasLink: 'Areas of Service',
   },
   es: {
     bestValue: 'Mejor relación calidad-precio',
@@ -31,70 +39,40 @@ const LABELS = {
     efl: 'Etiqueta de datos de electricidad',
     filter: 'Filtrar planes',
     allPlans: 'Todos los planes',
-    count: (n) => `${n} ${n === 1 ? 'plan' : 'planes'}`,
-    rate: (price) => `${price} centavos/kWh`,
+    countOne: '1 plan',
+    count: '{count} planes',
+    rate: '{price} centavos/kWh',
     monthToMonth: 'Mes a mes',
-    term: (months, type) => `Tarifa ${type} por ${months} meses`,
-    types: { fixed: 'fija', variable: 'variable', indexed: 'indexada' },
-    estimate: (amount) => `Aprox. $${amount}/mes con 1,000 kWh`,
-    renewable: (pct) => `${pct}% renovable`,
-    title: (zip) => `Planes de electricidad para el código postal ${zip}`,
+    term: 'Tarifa {type} por {months} meses',
+    typeFixed: 'fija',
+    typeVariable: 'variable',
+    typeIndexed: 'indexada',
+    estimate: 'Aprox. {amount}/mes con 1,000 kWh',
+    renewable: '{pct}% renovable',
+    title: 'Planes de electricidad para el código postal {zip}',
     home: 'Inicio',
     sorry: 'Lo sentimos, actualmente no ofrecemos productos de electricidad residencial en tu área.',
-    areas: ['Visita nuestra página de ', 'Áreas de servicio', ' para ver qué áreas cubrimos.'],
+    areas: 'Visita nuestra página de {link} para ver qué áreas cubrimos.',
+    areasLink: 'Áreas de servicio',
   },
 };
-const LANG = LABELS[localePrefix().slice(1)] ? localePrefix().slice(1) : 'en';
-const T = LABELS[LANG];
+// the placeholders sheet overrides these defaults (keys 'plan-cards-<key>')
+const T = uiText('plan-cards', LABELS);
 
-// brand details from everythingenergy.com's embedded plansData
-const BRANDS = {
-  RE: {
-    name: 'Reliant',
-    hours: { en: 'Available 24 hours everyday', es: 'Disponible las 24 horas, todos los días' },
-    match: /reliant/i,
-  },
-  CE: {
-    name: 'Cirro Energy',
-    hours: { en: 'Daily 7 a.m. - 10 p.m. CST', es: 'Todos los días, de 7 a. m. a 10 p. m. CST' },
-    match: /cirro/i,
-  },
-  PW: {
-    name: 'Discount Power',
-    hours: { en: 'Weekdays, 8 a.m. - 5 p.m. CST', es: 'Días laborables, de 8 a. m. a 5 p. m. CST' },
-    match: /discount/i,
-  },
-  GM: {
-    name: 'Green Mountain Energy',
-    hours: { en: 'Weekdays 7 a.m. – 10 p.m. CT', es: 'Días laborables, de 7 a. m. a 10 p. m. CT' },
-    match: /green mountain/i,
-  },
-  DE: {
-    name: 'Direct Energy',
-    hours: {
-      en: 'Monday – Saturday, 7:30 a.m. – 8:00 p.m. CT',
-      es: 'Lunes a sábado, de 7:30 a. m. a 8:00 p. m. CT',
-    },
-    match: /direct/i,
-  },
-};
-const BRAND_PHONE = '877-241-9360';
 const LOGO_WIDTH = '260'; // shown at up to 130px wide; 2x for high-density screens
 
 /**
  * Takes the authored provider logos out of the block: any row holding only images.
- * Each image's alt text names its provider (e.g. "Reliant"), matched like plan.provider.
- * @returns {Map<object, string>} brand -> logo image URL
+ * They stand in for a provider whose entry doesn't load; each image's alt text names its
+ * provider (e.g. "Reliant"), matched against the plan's provider.
+ * @returns {{src: string, alt: string}[]}
  */
 function takeLogos(block) {
-  const logos = new Map();
+  const logos = [];
   [...block.querySelectorAll(':scope > div')]
     .filter((row) => row.querySelector('img') && !row.textContent.trim())
     .forEach((row) => {
-      row.querySelectorAll('img').forEach((img) => {
-        const brand = Object.values(BRANDS).find((b) => b.match.test(img.alt));
-        if (brand && !logos.has(brand)) logos.set(brand, img.getAttribute('src'));
-      });
+      row.querySelectorAll('img').forEach((img) => logos.push({ src: img.getAttribute('src'), alt: img.alt }));
       row.remove();
     });
   return logos;
@@ -197,11 +175,6 @@ function matchesZip(value, zip, zipInfo) {
   return tokens(value).some((v) => v === '*' || keys.includes(v));
 }
 
-function brandOf(plan) {
-  return BRANDS[String(plan.brand || '').trim().toUpperCase()]
-    || Object.values(BRANDS).find((b) => b.match.test(plan.provider || ''));
-}
-
 function focusTags(plan) {
   return String(plan.searchFocus || '').split(',').map((t) => t.trim()).filter(Boolean);
 }
@@ -215,33 +188,44 @@ function termLabel(plan) {
   if (raw.startsWith('fix') || raw.startsWith('fij')) key = 'fixed';
   else if (raw.startsWith('variab')) key = 'variable';
   else if (raw.startsWith('index')) key = 'indexed';
-  return T.term(months, T.types[key] || raw);
+  const types = { fixed: T.typeFixed, variable: T.typeVariable, indexed: T.typeIndexed };
+  return fill(T.term, { months, type: types[key] || raw });
 }
 
-function buildDataCard(plan, logos) {
+/**
+ * @param {object} plan plans sheet row
+ * @param {object[]} providers provider entries (scripts/providers.js)
+ * @param {{src: string, alt: string}[]} logos authored logos, for providers without an entry
+ */
+function buildDataCard(plan, providers, logos) {
   const card = document.createElement('div');
   card.className = 'plan-card';
-  const brand = brandOf(plan);
-  if (brand && logos.has(brand)) {
+  const provider = providerOf(providers, plan);
+  const logo = provider?.logo.src
+    ? provider.logo
+    : logos.find((l) => sameProvider(l.alt, plan.provider));
+  if (logo) {
     const breakpoints = [{ width: LOGO_WIDTH }];
-    const picture = createOptimizedPicture(logos.get(brand), brand.name, false, breakpoints);
-    const logo = picture.querySelector('img');
-    logo.className = 'plan-logo';
-    logo.width = 130;
-    logo.height = 64;
+    const alt = logo.alt || provider?.name || plan.provider || '';
+    const picture = createOptimizedPicture(logo.src, alt, false, breakpoints);
+    const img = picture.querySelector('img');
+    img.className = 'plan-logo';
+    img.width = 130;
+    img.height = 64;
     card.append(picture);
   }
   card.append(el('plan-name', plan.planName, 'h3'));
-  if (plan.priceKwh) card.append(el('plan-rate', T.rate(String(plan.priceKwh).trim())));
+  if (plan.priceKwh) card.append(el('plan-rate', fill(T.rate, { price: String(plan.priceKwh).trim() })));
   card.append(el('plan-term', termLabel(plan)));
   if (plan.provider) card.append(el('plan-provider', plan.provider));
   if (plan.highlight) card.append(el('plan-desc', plan.highlight));
 
   const facts = [];
   const estimate = String(plan.monthlyEst1000 || '').trim();
-  if (estimate) facts.push(T.estimate(estimate));
+  // {amount} includes the currency sign, so the sheet text reads "Est. {amount}/mo at 1,000 kWh"
+  if (estimate) facts.push(fill(T.estimate, { amount: `$${estimate}` }));
   const renewable = String(plan.renewablePct || '').trim();
-  if (parseInt(renewable, 10) > 0) facts.push(T.renewable(renewable));
+  if (parseInt(renewable, 10) > 0) facts.push(fill(T.renewable, { pct: renewable }));
   if (facts.length) card.append(el('plan-facts', facts.join(' · ')));
   const tags = focusTags(plan);
   if (tags.length) {
@@ -262,12 +246,13 @@ function buildDataCard(plan, logos) {
     cta.append(link);
   }
   if (cta.children.length) card.append(cta);
-  if (brand) {
+  if (provider) {
+    // the provider's customer service number and hours, from its provider entry
     const contact = el('plan-contact', '');
     const tel = document.createElement('a');
-    tel.href = `tel:1-${BRAND_PHONE}`;
-    tel.textContent = BRAND_PHONE;
-    contact.append(tel, el('', brand.hours[LANG] || brand.hours.en, 'span'));
+    tel.href = telHref(provider.phone);
+    tel.textContent = provider.phone;
+    contact.append(tel, ...provider.hours.map((line) => el('', line, 'span')));
     card.append(contact);
   }
   return card;
@@ -290,7 +275,7 @@ function buildFilters(rows, plans) {
       row.hidden = !hit;
       if (hit) shown += 1;
     });
-    status.textContent = T.count(shown);
+    status.textContent = fill(shown === 1 ? T.countOne : T.count, { count: shown });
     bar.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.tag || '') === (tag || ''))));
   };
   ['', ...all].forEach((tag) => {
@@ -320,7 +305,8 @@ function renderEmpty(block) {
   const text = el('plan-cards-pending-text', '');
   text.append(el('', T.sorry, 'h1'));
   const intro = el('plan-cards-pending-intro', '');
-  const [lead, linkText, tail] = T.areas;
+  const [lead, tail = ''] = T.areas.split('{link}');
+  const linkText = T.areasLink;
   const p = el('', lead, 'p');
   const areas = document.createElement('a');
   areas.href = `${localePrefix()}/areas-of-service/`;
@@ -333,16 +319,16 @@ function renderEmpty(block) {
   block.replaceChildren(hero);
 }
 
-function renderPlans(block, zip, zipInfo, plans, logos) {
+function renderPlans(block, zip, zipInfo, plans, providers, logos) {
   const intro = block.querySelector(':scope > div');
   const heading = intro?.querySelector('h1, h2, h3');
-  const title = zipInfo?.headline || T.title(zip);
+  const title = zipInfo?.headline || fill(T.title, { zip });
   const introCell = document.createElement('div');
   introCell.className = 'plan-cards-intro';
   introCell.append(el('', title, 'h2'));
   const lead = [...(intro?.querySelectorAll('p') || [])].find((p) => p.textContent.trim() && p !== heading);
   if (lead) introCell.append(el('', lead.textContent.trim(), 'p'));
-  const rows = plans.map((plan) => wrapRow(buildDataCard(plan, logos), plan.badge));
+  const rows = plans.map((plan) => wrapRow(buildDataCard(plan, providers, logos), plan.badge));
   const filters = buildFilters(rows, plans);
   block.replaceChildren(introCell, ...(filters ? [filters] : []), ...rows);
 }
@@ -362,6 +348,8 @@ export default async function decorate(block) {
     return;
   }
 
+  // provider entries load alongside the plans data
+  const providers = loadProviders();
   let data;
   try {
     data = await loadData();
@@ -377,7 +365,7 @@ export default async function decorate(block) {
     .sort((a, b) => (parseFloat(a.sort) || 0) - (parseFloat(b.sort) || 0));
 
   if (!plans.length) renderEmpty(block);
-  else renderPlans(block, zip, zipInfo, plans, logos);
+  else renderPlans(block, zip, zipInfo, plans, await providers, logos);
   // the authored title describes the sample ZIP; name the one searched instead
-  document.title = zipInfo?.headline?.trim() || T.title(zip);
+  document.title = zipInfo?.headline?.trim() || fill(T.title, { zip });
 }

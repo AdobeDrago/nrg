@@ -1,4 +1,5 @@
 import ffetch from '../../scripts/ffetch.js';
+import { uiText } from '../../scripts/ui-text.js';
 import { localePrefix } from '../../scripts/locale.js';
 
 // Dedicated FAQ index (helix-query.yaml); the default index is the fallback until it is built.
@@ -89,7 +90,7 @@ function search(questions, query) {
 export default function decorate(block) {
   const [titleRow, searchRow] = block.children;
   const heading = titleRow?.querySelector('h1, h2, h3');
-  const labels = LABELS[localePrefix().slice(1)] || LABELS.en;
+  const labels = uiText('faq-hero', LABELS);
 
   const link = searchRow?.querySelector('a[href]');
   const action = link?.getAttribute('href');
