@@ -1,27 +1,17 @@
 import { getLocale } from './locale.js';
+import { loadEntry } from './structured-content.js';
 
 /*
  * FAQ questions stored as Structured Content (schema "faq-question": question, answer as rich
  * text, categories), one entry per question in /en/faq-entries/ and /es/faq-entries/. A question
  * and its translation share a file name, which is also the slug of its question page.
- *
- * Entries are read as JSON from the DA structured content delivery endpoint: previewed entries
- * on .aem.page and localhost, published entries everywhere else.
+ * Entries load through scripts/structured-content.js.
  */
 
-const ENDPOINT = 'https://da-sc.adobeaem.workers.dev';
-const SITE = 'adobedrago/nrg';
 const ENTRY_PATH = /^\/(?:[a-z]{2}\/)?faq-entries\/[a-z0-9-]+$/;
 // the rich-text subset the structured content editor stores
 const RICH_TEXT = new Set(['P', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'BLOCKQUOTE',
   'STRONG', 'EM', 'U', 'S', 'DEL', 'CODE', 'SUP', 'SUB', 'BR', 'A']);
-
-const entries = new Map();
-
-function environment() {
-  const { hostname } = window.location;
-  return hostname.endsWith('.aem.page') || hostname === 'localhost' ? 'preview' : 'live';
-}
 
 /**
  * Path of the entry a link points to, e.g. "/en/faq-entries/what-is-a-tdsp", or null.
@@ -50,18 +40,8 @@ export function entryPathForSlug(slug) {
  *   null when the entry is missing, unpublished or incomplete
  */
 export function loadFaqEntry(path) {
-  if (!entries.has(path)) {
-    entries.set(path, fetch(`${ENDPOINT}/${environment()}/${SITE}${path}`)
-      .then((resp) => (resp.ok ? resp.json() : null))
-      .then((json) => (json?.data?.question && json.data.answer ? json.data : null))
-      .catch(() => null));
-  }
-  return entries.get(path);
-}
-
-/** Resolves once every entry requested so far has loaded or failed. */
-export function faqEntriesSettled() {
-  return Promise.allSettled([...entries.values()]);
+  return loadEntry(path, 'faq-question')
+    .then((entry) => (entry?.question && entry.answer ? entry : null));
 }
 
 /**

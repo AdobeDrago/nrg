@@ -1,6 +1,7 @@
 import { getMetadata, toClassName } from './aem.js';
 import { getLocale } from './locale.js';
-import { faqEntriesSettled } from './faq-entries.js';
+import { entriesSettled } from './structured-content.js';
+import { loadProvider, pageProviderPath, sameProvider } from './providers.js';
 
 /*
  * JSON-LD generated from page content.
@@ -12,7 +13,9 @@ import { faqEntriesSettled } from './faq-entries.js';
  * - FAQPage for the questions shown by the FAQ templates and blocks
  * - BlogPosting for blog posts, from the page metadata
  * - Product + Offer for each plan card, listed on a CollectionPage
- * Authored JSON-LD wins: nothing is generated for a type the page already has.
+ * - Organization for the provider a provider page is about, from its provider entry
+ * Authored JSON-LD wins: nothing is generated for a type the page already has (for providers:
+ * an Organization with the provider's name, since every page has the site's Organization).
  */
 
 const LD_JSON = 'script[type="application/ld+json"]';
@@ -229,6 +232,41 @@ function plansPage(main, site) {
   };
 }
 
+/* Organization (provider pages) */
+
+/** "(833) 577-2884" -> "+1-833-577-2884", the international form schema.org recommends. */
+function telephone(phone) {
+  const digits = phone.replace(/\D/g, '');
+  return digits.length === 10 ? `+1-${digits.slice(0, 3)}-${digits.slice(3, 6)}-${digits.slice(6)}` : phone;
+}
+
+/**
+ * The provider a provider page is about, from the entry its hero and contact band show:
+ * name, introduction, logo and customer service number.
+ */
+async function providerOrganization(main, nodes) {
+  const path = pageProviderPath();
+  if (!path || !main.querySelector('.provider-hero:not(.landing, .areas)')) return null;
+  const provider = await loadProvider(path);
+  if (!provider) return null;
+  const authored = nodes.some((node) => typesOf(node).includes('Organization') && sameProvider(node.name, provider.name));
+  if (authored) return null;
+  const canonical = document.head.querySelector('link[rel="canonical"]')?.href;
+  const page = canonical || `${window.location.origin}${window.location.pathname}`;
+  const tel = telephone(provider.phone);
+  return {
+    '@context': SCHEMA,
+    '@type': 'Organization',
+    '@id': `${page}#provider`,
+    name: provider.name,
+    ...(provider.description && { description: provider.description }),
+    ...(provider.logo.src && { logo: provider.logo.src }),
+    telephone: tel,
+    contactPoint: { '@type': 'ContactPoint', telephone: tel, contactType: 'customer service' },
+    mainEntityOfPage: page,
+  };
+}
+
 function appendJsonLd(data, source) {
   const script = document.createElement('script');
   script.type = 'application/ld+json';
@@ -243,8 +281,8 @@ function appendJsonLd(data, source) {
  */
 export default async function decorateJsonLd(main) {
   if (!main) return;
-  // FAQ questions from Structured Content entries render once the entries load
-  await faqEntriesSettled();
+  // FAQ questions and provider details from Structured Content entries render once they load
+  await entriesSettled();
   const nodes = authoredNodes();
   const has = (...types) => nodes.some((node) => typesOf(node).some((t) => types.includes(t)));
   const find = (type) => nodes.find((node) => typesOf(node).includes(type));
@@ -260,4 +298,6 @@ export default async function decorateJsonLd(main) {
     const data = build(main, site);
     if (data) appendJsonLd(data, source);
   });
+  const provider = await providerOrganization(main, nodes);
+  if (provider) appendJsonLd(provider, 'provider');
 }

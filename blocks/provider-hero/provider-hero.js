@@ -1,3 +1,5 @@
+import { createOptimizedPicture } from '../../scripts/aem.js';
+import { loadProvider, pageProviderPath } from '../../scripts/providers.js';
 import { buildZipSearch } from '../../scripts/zip-form.js';
 
 const MOBILE_MEDIA = '(width < 900px)';
@@ -26,12 +28,40 @@ function artDirected(desktop, mobile) {
   return picture;
 }
 
+const fileName = (url) => new URL(url, window.location.href).pathname.split('/').pop();
+
+/** Name, introduction and logo from the provider's entry. */
+function applyProvider(block, provider) {
+  const heading = block.querySelector('.provider-hero-title > :is(h1, h2)');
+  if (heading) heading.textContent = provider.name;
+  const intro = block.querySelector('.provider-hero-intro');
+  if (intro && provider.description) {
+    const p = document.createElement('p');
+    p.textContent = provider.description;
+    intro.replaceChildren(p);
+  }
+  const media = block.querySelector('.provider-hero-image');
+  const img = media?.querySelector('img');
+  if (media && provider.logo.src) {
+    // the same image keeps its element, so the logo doesn't load twice
+    if (img && fileName(img.getAttribute('src')) === fileName(provider.logo.src)) {
+      img.alt = provider.logo.alt;
+    } else {
+      media.replaceChildren(createOptimizedPicture(provider.logo.src, provider.logo.alt, true));
+    }
+  }
+  block.dataset.providerEntry = provider.path;
+}
+
 /**
  * Provider hero: optional back link, h1, intro copy and a logo/illustration.
  * Authoring: one row; cell 1 = [back link], heading, intro; cell 2 = image.
  * Without a back link the block renders the providers landing variant.
  * The `areas` variant adds the ZIP search; its image cell can hold two images,
  * desktop first and mobile second, and the mobile one is shown below 900px.
+ * On a provider page the name, introduction and logo come from the provider's entry
+ * (/<lang>/provider-entries/<page slug>). The authored copy shows until the entry loads, and
+ * stays when there is no entry.
  */
 export default async function decorate(block) {
   const cells = [...block.querySelectorAll(':scope > div > div')];
@@ -79,4 +109,12 @@ export default async function decorate(block) {
 
   content.push(title, media, intro);
   block.replaceChildren(...content);
+
+  const path = back && !block.classList.contains('areas') ? pageProviderPath() : null;
+  if (path) {
+    // not awaited: the entry loads alongside the rest of the page, off the LCP path
+    loadProvider(path).then((provider) => {
+      if (provider) applyProvider(block, provider);
+    });
+  }
 }

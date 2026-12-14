@@ -210,12 +210,12 @@
 <thead><tr><th>Block</th><th>Safe ad-hoc edits (Layout mode)</th><th>Use Content mode for</th></tr></thead>
 <tbody>
 <tr><td>ZIP Hero</td><td>Headline, subhead, ZIP label, moving question</td><td>Swapping the background photos (rows 4–6)</td></tr>
-<tr><td>Provider Hero</td><td>H1, intro copy, image and its alt text</td><td>Adding or removing the back link; the mobile image of the <code>areas</code> variant</td></tr>
+<tr><td>Provider Hero</td><td>H1, intro copy, image and its alt text (on provider pages, edit the provider entry instead)</td><td>Adding or removing the back link; the mobile image of the <code>areas</code> variant</td></tr>
 <tr><td>Details Cards</td><td>Card titles, copy, icon and alt text</td><td>Adding or removing a card row</td></tr>
-<tr><td>Provider Contact</td><td>Heading, copy, phone number (keep it bold)</td><td>—</td></tr>
+<tr><td>Provider Contact</td><td>— (edit the provider entry)</td><td>—</td></tr>
 <tr><td>Plan Explorer</td><td>Heading and copy</td><td>Background photo row</td></tr>
 <tr><td>Provider List / Provider Cards</td><td>Descriptions, bullet points, link text</td><td>Adding a provider row; logos</td></tr>
-<tr><td>Plan Cards</td><td>Intro heading and lead paragraph</td><td>The logo row and hand-authored cards. ZIP results come from the plans sheet, not the page.</td></tr>
+<tr><td>Plan Cards</td><td>Intro heading and lead paragraph</td><td>Hand-authored cards. ZIP results come from the plans sheet and the provider entries, not the page.</td></tr>
 <tr><td>Personalization / Pool Savings</td><td>Greeting, recommendation heading, tip copy and "Save …" lines</td><td>Badges row; adding tips</td></tr>
 <tr><td>FAQ Hero</td><td>Title, placeholder text</td><td>Adding a results-page link</td></tr>
 <tr><td>FAQ Category Cards</td><td>Category title, description, link text</td><td>Adding or reordering categories</td></tr>
@@ -269,7 +269,15 @@
 </table>
 </div>
 <p>A page that has its own Fetch Plans or Popular Areas block shows that block instead, so one page can have its own version when it needs one. Shared copies are kept out of the site index and search, and are marked noindex in the <code>/metadata</code> sheet. Because they load in the browser, their text isn't in the HTML that crawlers without JavaScript read.</p>
-<p>The <code>/metadata</code> sheet also applies metadata across folders: it gives every page the company and website JSON-LD and marks FAQ entries and shared copies noindex. See <a href="https://www.aem.live/docs/bulk-metadata">bulk metadata</a>.</p>
+<h3 id="provider-entries">Provider details: provider entries</h3>
+<p>Each provider's name, logo, introduction, customer service number, hours and contact text are kept in one <strong>provider entry</strong> per language: a form in DA at <code>/en/provider-entries/&lt;page name&gt;</code> and <code>/es/provider-entries/&lt;page name&gt;</code> (Structured Content, schema <code>provider</code>). The entry shares its file name with the provider page. It fills in:</p>
+<ul>
+<li>the top of the provider page (name, introduction, logo) and its contact band (heading, text, hours, phone number);</li>
+<li>the logo, phone number and hours on the plan cards in ZIP results, matched by the plans sheet's <code>brand</code> column (or the provider's name when <code>brand</code> is empty);</li>
+<li>the provider's Organization JSON-LD on its provider page.</li>
+</ul>
+<p>Edit the entry, then preview and publish it. The plan cards list providers from <code>/provider-index.json</code>, which holds published entries only, so a new provider appears on the cards once its entry is published. Entries are kept out of the site index and search and are marked noindex in the <code>/metadata</code> sheet. Adding a provider no longer needs a developer: see <a href="adding-a-provider.html">Adding a new provider</a>.</p>
+<p>The <code>/metadata</code> sheet also applies metadata across folders: it gives every page the company and website JSON-LD and marks FAQ entries, provider entries and shared copies noindex. See <a href="https://www.aem.live/docs/bulk-metadata">bulk metadata</a>.</p>
 </section>
 
 <section id="ui-text">
@@ -345,6 +353,7 @@
 <tr><td><code>faq-category-show-categories</code></td><td>Show all FAQ categories</td><td>Mostrar todas las categorías</td></tr>
 <tr><td><code>faq-category-questions-nav</code></td><td>Questions in this category</td><td>Preguntas de esta categoría</td></tr>
 <tr><td><code>area-service-all-areas</code></td><td>All Areas of service</td><td>Todas las áreas de servicio</td></tr>
+<tr><td><code>provider-contact-call</code></td><td>Call us at {phone}.</td><td>Llámenos al {phone}.</td></tr>
 </tbody>
 </table>
 </div>
@@ -476,7 +485,7 @@
 <table>
 <thead><tr><th>Block</th><th>What makes it custom</th><th>Depends on</th><th>Developer needed for</th></tr></thead>
 <tbody>
-<tr><td><a href="#block-plan-cards">Plan Cards</a></td><td>Reads the ZIP from the address, filters the plans sheet by ZIP, state or utility, sorts, renders badges, logos, contact lines and filter chips; falls back to authored cards</td><td><code>{locale}/data/plans.json</code>, the logo row, <code>BRANDS</code> in code</td><td>New providers (name, hours, logo matching), the shared phone number</td></tr>
+<tr><td><a href="#block-plan-cards">Plan Cards</a></td><td>Reads the ZIP from the address, filters the plans sheet by ZIP, state or utility, sorts, renders badges, logos, contact lines and filter chips; falls back to authored cards</td><td><code>{locale}/data/plans.json</code>, provider entries (<code>/provider-index.json</code>), the logo row as a stand-in</td><td>Changes to the card layout or the plans sheet's columns</td></tr>
 <tr><td><a href="#block-zip-hero">ZIP Hero</a></td><td>Art-directed background photos, swoosh overlay, shared ZIP form with moving question</td><td><code>scripts/zip-form.js</code></td><td>Changes to the ZIP form or where it sends visitors</td></tr>
 <tr><td><a href="#block-faq-hero">FAQ Hero</a></td><td>Type-ahead search over the site search index with keyboard support and Spanish accent handling</td><td><code>/search-index.json</code>, the ffetch library</td><td>Search fields or ranking</td></tr>
 <tr><td><a href="#block-faq-category-cards">FAQ Category Cards</a></td><td>Icons chosen from the category link, gradient artwork, zoom-on-hover</td><td><code>icons/faq/</code></td><td>Icons for new categories</td></tr>
@@ -578,14 +587,14 @@
 <tbody>
 <tr><td>H2: Electricity Plans for ZIP 92677<br>Lead paragraph</td></tr>
 <tr><td>H3: plan name · rate (e.g. 9.9 cents/kWh) · term · provider · description · link<br><em>one row per authored card; the first gets the "Best Value" badge</em></td></tr>
-<tr><td>Logo row: one image per provider, nothing else (alt text = provider name)</td></tr>
+<tr><td>Logo row (optional): one image per provider, nothing else (alt text = provider name); only used for a provider without a provider entry</td></tr>
 </tbody>
 </table>
 </div>
 <h4>Options and variants</h4>
 <p>Two modes. <strong>ZIP results</strong> (<code>?zip=75001</code>): cards come from <code>{locale}/data/plans.json</code> (<code>zips</code> and <code>plans</code> tabs). <strong>Authored</strong> (no ZIP): shows the cards written in the block.</p>
 <h4>Authoring notes</h4>
-<p>The logo row is never shown as a row; each logo is matched to plans by its alt text. Provider names, customer-service hours and the shared phone number are set in code (<code>BRANDS</code>), so a new provider needs a developer (see <a href="adding-a-provider.html">Adding a new provider</a>). Full reference: <a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/plan-cards/README.md">plan-cards README</a>.</p>
+<p>Each ZIP-result card shows its provider's logo, customer service number and hours from the provider entry whose brand code matches the plan's <code>brand</code> column (or whose name matches the <code>provider</code> column). The logo row is never shown as a row; its logos only stand in for a provider without an entry. See <a href="#provider-entries">provider entries</a> and <a href="adding-a-provider.html">Adding a new provider</a>. Full reference: <a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/plan-cards/README.md">plan-cards README</a>.</p>
 <p class="reference-link">Used on 5 pages. Examples: <a href="https://main--nrg--adobedrago.aem.page/en/plans">/en/plans</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/plans">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/es/plans">/es/plans</a> (<a href="https://da.live/edit#/adobedrago/nrg/es/plans">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/plans">/plans</a> (<a href="https://da.live/edit#/adobedrago/nrg/plans">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/en/personalized/92677">/en/personalized/92677</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/personalized/92677">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/es/personalized/92677">/es/personalized/92677</a> (<a href="https://da.live/edit#/adobedrago/nrg/es/personalized/92677">edit</a>)</p>
 <p class="reference-link"><a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/plan-cards/plan-cards.js">Implementation</a> · <a href="#block-catalog">Back to catalog</a></p>
 </article>
@@ -756,7 +765,7 @@
 <h4>Options and variants</h4>
 <p><code>Provider Hero</code>: with a back link it is a provider detail page; without one, the landing layout. <code>Provider Hero (areas)</code>: adds the ZIP search and takes two images (desktop first, mobile second).</p>
 <h4>Authoring notes</h4>
-<p>If the image has no alt text, the heading is used. Full reference: <a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/provider-hero/README.md">provider-hero README</a>.</p>
+<p>On provider pages (<code>/en/providers/&lt;page name&gt;</code>), the name, introduction and logo come from the provider entry with the same page name; the authored copy shows while it loads and if there is no entry. If the image has no alt text, the heading is used. Full reference: <a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/provider-hero/README.md">provider-hero README</a>.</p>
 <p class="reference-link">Used on 14 pages. Examples: <a href="https://main--nrg--adobedrago.aem.page/en/providers/reliant">/en/providers/reliant</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/providers/reliant">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/en/providers/">/en/providers/</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/providers/index">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/en/areas-of-service/">/en/areas-of-service/</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/areas-of-service/index">edit</a>)</p>
 <p class="reference-link"><a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/provider-hero/provider-hero.js">Implementation</a> · <a href="#block-catalog">Back to catalog</a></p>
 </article>
@@ -980,7 +989,7 @@
 <h4>Options and variants</h4>
 <p>No variants.</p>
 <h4>Authoring notes</h4>
-<p>Keep the phone number bold.</p>
+<p>On provider pages the band is built from the provider entry with the same page name: contact heading, contact text, support hours (one line each) and "Call us at" with the phone number (placeholders key <code>provider-contact-call</code>). The authored copy shows while the entry loads and if there is no entry; keep its phone number bold.</p>
 <p class="reference-link">Used on 10 pages. Example: <a href="https://main--nrg--adobedrago.aem.page/en/providers/reliant">/en/providers/reliant</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/providers/reliant">edit</a>)</p>
 <p class="reference-link"><a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/provider-contact/provider-contact.js">Implementation</a> · <a href="#block-catalog">Back to catalog</a></p>
 </article>
@@ -1345,7 +1354,6 @@
 <tr><td>Accent button (bold + italic link) has no style</td><td>Looks like a primary button</td><td>Define it in <code>styles.css</code> or stop using it</td><td>Developer</td></tr>
 <tr><td>Provider page icons are dark on dark cards in dark mode</td><td>Low contrast</td><td>Light icon versions or a logo plate</td><td>Author / developer</td></tr>
 <tr><td>Fetch Plans (149 pages) and Popular Areas (125 pages) are authored per page</td><td>Site-wide wording changes are bulk edits</td><td>Move into a fragment or template</td><td>Developer</td></tr>
-<tr><td>New providers need a code change (<code>BRANDS</code> in Plan Cards)</td><td>No logo/contact line until added</td><td>Move provider details into a sheet</td><td>Developer</td></tr>
 <tr><td>Top-level pages without a language prefix duplicate <code>/en/</code></td><td>Double maintenance (nav, footer, plans data, homepage)</td><td>Decide to keep or redirect to <code>/en/</code></td><td>Product owner</td></tr>
 <tr><td>Old HTML files at the repository root (<code>index.html</code>, <code>faqs.html</code>, <code>about.html</code>, <code>plans.html</code>, <code>nav.html</code>, <code>footer.html</code>)</td><td>Local development shows them instead of DA content</td><td>Remove from the repository</td><td>Developer</td></tr>
 <tr><td>The authored Plan Cards on <code>/en/plans</code> contain a stray <code>{dynamic_content}</code> placeholder after the first card's term</td><td>Shows on the page when there is no ZIP in the address</td><td>Delete the placeholder in DA, then preview and publish</td><td>Author</td></tr>

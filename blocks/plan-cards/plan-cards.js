@@ -1,6 +1,9 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
 import { localePrefix } from '../../scripts/locale.js';
 import { fill, uiText } from '../../scripts/ui-text.js';
+import {
+  loadProviders, providerOf, sameProvider, telHref,
+} from '../../scripts/providers.js';
 
 const RATE = /^\$|\d\s*(cents|¢)|\/\s*kwh/i;
 const TERM = /\b\d+[\s-]*(month|mo|year|yr)s?\b|\bterm\b/i;
@@ -53,58 +56,23 @@ const LABELS = {
     areasLink: 'Áreas de servicio',
   },
 };
-const LANG = LABELS[localePrefix().slice(1)] ? localePrefix().slice(1) : 'en';
 // the placeholders sheet overrides these defaults (keys 'plan-cards-<key>')
 const T = uiText('plan-cards', LABELS);
 
-// brand details from everythingenergy.com's embedded plansData
-const BRANDS = {
-  RE: {
-    name: 'Reliant',
-    hours: { en: 'Available 24 hours everyday', es: 'Disponible las 24 horas, todos los días' },
-    match: /reliant/i,
-  },
-  CE: {
-    name: 'Cirro Energy',
-    hours: { en: 'Daily 7 a.m. - 10 p.m. CST', es: 'Todos los días, de 7 a. m. a 10 p. m. CST' },
-    match: /cirro/i,
-  },
-  PW: {
-    name: 'Discount Power',
-    hours: { en: 'Weekdays, 8 a.m. - 5 p.m. CST', es: 'Días laborables, de 8 a. m. a 5 p. m. CST' },
-    match: /discount/i,
-  },
-  GM: {
-    name: 'Green Mountain Energy',
-    hours: { en: 'Weekdays 7 a.m. – 10 p.m. CT', es: 'Días laborables, de 7 a. m. a 10 p. m. CT' },
-    match: /green mountain/i,
-  },
-  DE: {
-    name: 'Direct Energy',
-    hours: {
-      en: 'Monday – Saturday, 7:30 a.m. – 8:00 p.m. CT',
-      es: 'Lunes a sábado, de 7:30 a. m. a 8:00 p. m. CT',
-    },
-    match: /direct/i,
-  },
-};
-const BRAND_PHONE = '877-241-9360';
 const LOGO_WIDTH = '260'; // shown at up to 130px wide; 2x for high-density screens
 
 /**
  * Takes the authored provider logos out of the block: any row holding only images.
- * Each image's alt text names its provider (e.g. "Reliant"), matched like plan.provider.
- * @returns {Map<object, string>} brand -> logo image URL
+ * They stand in for a provider whose entry doesn't load; each image's alt text names its
+ * provider (e.g. "Reliant"), matched against the plan's provider.
+ * @returns {{src: string, alt: string}[]}
  */
 function takeLogos(block) {
-  const logos = new Map();
+  const logos = [];
   [...block.querySelectorAll(':scope > div')]
     .filter((row) => row.querySelector('img') && !row.textContent.trim())
     .forEach((row) => {
-      row.querySelectorAll('img').forEach((img) => {
-        const brand = Object.values(BRANDS).find((b) => b.match.test(img.alt));
-        if (brand && !logos.has(brand)) logos.set(brand, img.getAttribute('src'));
-      });
+      row.querySelectorAll('img').forEach((img) => logos.push({ src: img.getAttribute('src'), alt: img.alt }));
       row.remove();
     });
   return logos;
@@ -207,11 +175,6 @@ function matchesZip(value, zip, zipInfo) {
   return tokens(value).some((v) => v === '*' || keys.includes(v));
 }
 
-function brandOf(plan) {
-  return BRANDS[String(plan.brand || '').trim().toUpperCase()]
-    || Object.values(BRANDS).find((b) => b.match.test(plan.provider || ''));
-}
-
 function focusTags(plan) {
   return String(plan.searchFocus || '').split(',').map((t) => t.trim()).filter(Boolean);
 }
@@ -229,17 +192,26 @@ function termLabel(plan) {
   return fill(T.term, { months, type: types[key] || raw });
 }
 
-function buildDataCard(plan, logos) {
+/**
+ * @param {object} plan plans sheet row
+ * @param {object[]} providers provider entries (scripts/providers.js)
+ * @param {{src: string, alt: string}[]} logos authored logos, for providers without an entry
+ */
+function buildDataCard(plan, providers, logos) {
   const card = document.createElement('div');
   card.className = 'plan-card';
-  const brand = brandOf(plan);
-  if (brand && logos.has(brand)) {
+  const provider = providerOf(providers, plan);
+  const logo = provider?.logo.src
+    ? provider.logo
+    : logos.find((l) => sameProvider(l.alt, plan.provider));
+  if (logo) {
     const breakpoints = [{ width: LOGO_WIDTH }];
-    const picture = createOptimizedPicture(logos.get(brand), brand.name, false, breakpoints);
-    const logo = picture.querySelector('img');
-    logo.className = 'plan-logo';
-    logo.width = 130;
-    logo.height = 64;
+    const alt = logo.alt || provider?.name || plan.provider || '';
+    const picture = createOptimizedPicture(logo.src, alt, false, breakpoints);
+    const img = picture.querySelector('img');
+    img.className = 'plan-logo';
+    img.width = 130;
+    img.height = 64;
     card.append(picture);
   }
   card.append(el('plan-name', plan.planName, 'h3'));
@@ -274,12 +246,13 @@ function buildDataCard(plan, logos) {
     cta.append(link);
   }
   if (cta.children.length) card.append(cta);
-  if (brand) {
+  if (provider) {
+    // the provider's customer service number and hours, from its provider entry
     const contact = el('plan-contact', '');
     const tel = document.createElement('a');
-    tel.href = `tel:1-${BRAND_PHONE}`;
-    tel.textContent = BRAND_PHONE;
-    contact.append(tel, el('', brand.hours[LANG] || brand.hours.en, 'span'));
+    tel.href = telHref(provider.phone);
+    tel.textContent = provider.phone;
+    contact.append(tel, ...provider.hours.map((line) => el('', line, 'span')));
     card.append(contact);
   }
   return card;
@@ -346,7 +319,7 @@ function renderEmpty(block) {
   block.replaceChildren(hero);
 }
 
-function renderPlans(block, zip, zipInfo, plans, logos) {
+function renderPlans(block, zip, zipInfo, plans, providers, logos) {
   const intro = block.querySelector(':scope > div');
   const heading = intro?.querySelector('h1, h2, h3');
   const title = zipInfo?.headline || fill(T.title, { zip });
@@ -355,7 +328,7 @@ function renderPlans(block, zip, zipInfo, plans, logos) {
   introCell.append(el('', title, 'h2'));
   const lead = [...(intro?.querySelectorAll('p') || [])].find((p) => p.textContent.trim() && p !== heading);
   if (lead) introCell.append(el('', lead.textContent.trim(), 'p'));
-  const rows = plans.map((plan) => wrapRow(buildDataCard(plan, logos), plan.badge));
+  const rows = plans.map((plan) => wrapRow(buildDataCard(plan, providers, logos), plan.badge));
   const filters = buildFilters(rows, plans);
   block.replaceChildren(introCell, ...(filters ? [filters] : []), ...rows);
 }
@@ -375,6 +348,8 @@ export default async function decorate(block) {
     return;
   }
 
+  // provider entries load alongside the plans data
+  const providers = loadProviders();
   let data;
   try {
     data = await loadData();
@@ -390,7 +365,7 @@ export default async function decorate(block) {
     .sort((a, b) => (parseFloat(a.sort) || 0) - (parseFloat(b.sort) || 0));
 
   if (!plans.length) renderEmpty(block);
-  else renderPlans(block, zip, zipInfo, plans, logos);
+  else renderPlans(block, zip, zipInfo, plans, await providers, logos);
   // the authored title describes the sample ZIP; name the one searched instead
   document.title = zipInfo?.headline?.trim() || fill(T.title, { zip });
 }

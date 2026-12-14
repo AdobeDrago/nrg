@@ -4,8 +4,9 @@ indices:
     include:
       - /**
     exclude:
-      # Structured Content entries (FAQ questions) are data for other pages, not pages
+      # Structured Content entries (FAQ questions, providers) are data for other pages, not pages
       - /**/faq-entries/**
+      - /**/provider-entries/**
       # shared copies of repeated blocks, inserted by the page templates
       - /fragments/**
       - /**/fragments/**
@@ -50,6 +51,7 @@ indices:
       - /**/fragments/**
       - /tools/**
       - /**/faq-entries/**
+      - /**/provider-entries/**
     target: /search-index.json
     properties:
       # page heading (og:title carries the " - everything energy" suffix)
@@ -70,6 +72,18 @@ indices:
       content:
         select: main
         value: words(el, 0, 300)
+      lastModified:
+        select: none
+        value: dateValue(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+
+  # Published provider entries (Structured Content), read by the plan-cards block to find a
+  # plan's provider. Only the paths are needed: the details come from each entry's JSON.
+  providers:
+    include:
+      - /en/provider-entries/**
+      - /es/provider-entries/**
+    target: /provider-index.json
+    properties:
       lastModified:
         select: none
         value: dateValue(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
