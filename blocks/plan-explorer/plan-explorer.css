@@ -13,6 +13,7 @@ main .section.plan-explorer-container {
 }
 
 .plan-explorer {
+  box-sizing: border-box;
   max-width: 1440px;
   margin: 0 auto;
   padding: 30px 16px 110px;
@@ -31,14 +32,14 @@ main .section.plan-explorer-container {
   color: var(--color-text-on-accent);
   font-size: 36px;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: var(--line-height-heading);
 }
 
 .plan-explorer .plan-explorer-text p {
   margin: 15px 0 0;
   color: var(--color-text-on-accent);
   font-size: 20px;
-  line-height: 1.4;
+  line-height: var(--line-height-body);
 }
 
 .plan-explorer .plan-explorer-widget {
@@ -66,12 +67,12 @@ main .section.plan-explorer-container {
   height: 22px;
 }
 
-@media (width >= 900px) {
+@media (width >= 1024px) {
   .plan-explorer {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 145px 90px;
+    padding: 90px;
   }
 
   .plan-explorer .plan-explorer-text {
@@ -86,5 +87,11 @@ main .section.plan-explorer-container {
     max-width: 410px;
     margin-top: 0;
     padding: 30px 24px 50px;
+  }
+}
+
+@media (width >= 1440px) {
+  .plan-explorer {
+    padding: 145px 90px;
   }
 }
