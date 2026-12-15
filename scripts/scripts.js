@@ -127,7 +127,25 @@ async function loadEager(doc) {
   const main = doc.querySelector('main');
   if (main) {
     decorateMain(main);
-    await uiText;
+    const firstSection = main.querySelector('.section');
+    const firstAssets = [];
+    if (firstSection) {
+      const lcpImg = firstSection.querySelector('img');
+      if (lcpImg) {
+        lcpImg.setAttribute('loading', 'eager');
+        lcpImg.setAttribute('fetchpriority', 'high');
+      }
+      // start fetching first-section block assets in parallel with placeholders
+      firstSection.querySelectorAll('div.block').forEach((b) => {
+        const { blockName } = b.dataset;
+        if (blockName) {
+          const base = `${window.hlx.codeBasePath}/blocks/${blockName}/${blockName}`;
+          firstAssets.push(loadCSS(`${base}.css`).catch(() => {}));
+          firstAssets.push(import(`${base}.js`).catch(() => {}));
+        }
+      });
+    }
+    await Promise.all([uiText, ...firstAssets]);
     await loadTemplate(main);
     document.body.classList.add('appear');
     await loadSection(main.querySelector('.section'), waitForFirstImage);

@@ -1,6 +1,4 @@
 import { createOptimizedPicture } from '../../scripts/aem.js';
-import { loadProvider, pageProviderPath } from '../../scripts/providers.js';
-import { buildZipSearch } from '../../scripts/zip-form.js';
 
 const MOBILE_MEDIA = '(width < 900px)';
 
@@ -83,8 +81,11 @@ export default async function decorate(block) {
   if (picture) {
     media.append(picture);
     const img = picture.tagName === 'IMG' ? picture : picture.querySelector('img');
-    img.loading = 'eager';
-    if (!img.alt && heading) img.alt = heading.textContent.trim();
+    if (img) {
+      img.loading = 'eager';
+      img.setAttribute('fetchpriority', 'high');
+      if (!img.alt && heading) img.alt = heading.textContent.trim();
+    }
   }
 
   const content = [];
@@ -105,16 +106,24 @@ export default async function decorate(block) {
     });
   });
 
-  if (block.classList.contains('areas')) intro.append(await buildZipSearch());
+  if (block.classList.contains('areas')) {
+    const { buildZipSearch } = await import('../../scripts/zip-form.js');
+    intro.append(await buildZipSearch());
+  }
 
   content.push(title, media, intro);
   block.replaceChildren(...content);
 
-  const path = back && !block.classList.contains('areas') ? pageProviderPath() : null;
-  if (path) {
+  if (back && !block.classList.contains('areas')) {
     // not awaited: the entry loads alongside the rest of the page, off the LCP path
-    loadProvider(path).then((provider) => {
-      if (provider) applyProvider(block, provider);
-    });
+    import('../../scripts/providers.js')
+      .then(({ loadProvider, pageProviderPath }) => {
+        const path = pageProviderPath();
+        return path ? loadProvider(path) : null;
+      })
+      .then((provider) => {
+        if (provider) applyProvider(block, provider);
+      })
+      .catch(() => {});
   }
 }

@@ -1,4 +1,15 @@
+import { createOptimizedPicture } from '../../scripts/aem.js';
 import { buildZipSearch } from '../../scripts/zip-form.js';
+
+function isMediaBusUrl(src) {
+  if (!src || src.startsWith('data:')) return false;
+  try {
+    const { pathname } = new URL(src, window.location.href);
+    return /\/media_[0-9a-f]+\.(png|jpe?g|webp|gif)$/i.test(pathname);
+  } catch {
+    return false;
+  }
+}
 
 /**
  * Provider list: one card per row — cell 1 = logo, cell 2 = copy, feature list and
@@ -27,8 +38,19 @@ export default async function decorate(block) {
       media.tabIndex = -1;
     }
     const logoP = logo.closest('p');
-    media.append(logo);
-    if (logoP && !logoP.textContent.trim()) logoP.remove();
+    const img = logo.tagName === 'IMG' ? logo : logo.querySelector('img');
+    const src = img?.getAttribute('src') || '';
+    if (img && isMediaBusUrl(src)) {
+      const optimized = createOptimizedPicture(src, img.alt || '', false, [{ width: '300' }]);
+      const optImg = optimized.querySelector('img');
+      if (optImg && img.getAttribute('width')) optImg.setAttribute('width', img.getAttribute('width'));
+      if (optImg && img.getAttribute('height')) optImg.setAttribute('height', img.getAttribute('height'));
+      media.append(optimized);
+      logo.remove();
+    } else {
+      media.append(logo);
+    }
+    if (logoP && !logoP.textContent.trim() && !logoP.querySelector('picture, img')) logoP.remove();
 
     const body = document.createElement('div');
     body.className = 'provider-list-body';
