@@ -43,7 +43,7 @@
 <h1>Site handoff guide</h1>
 <p class="lead">Everything you need to run the Everything Energy site after handoff: how pages and blocks are authored in Experience Workspace (DA), how templates and the brand styles work, how to make single edits and site-wide changes, how to use the AI assistant, and how to preview and publish.</p>
 <p>The site has English (<code>/en/</code>), Spanish (<code>/es/</code>) and a set of top-level pages without a language prefix. Content lives in Experience Workspace at <a href="https://da.live/#/adobedrago/nrg">adobedrago/nrg</a>; code lives in the <a href="https://github.com/AdobeDrago/nrg">AdobeDrago/nrg</a> repository.</p>
-<p class="note"><strong>Reference date: October 20, 2026.</strong> Block behavior follows the current repository code. Usage counts come from the 294 pages in the preview index on that date. Rendered screenshots were captured from preview content with the repository code at 1280px wide. DA screenshots were captured in the da.live document editor (classic view, <strong>New Authoring</strong> switched off) on the same date. Select any image for full size.</p>
+<p class="note"><strong>Reference date: October 20, 2026.</strong> Block behavior follows the current repository code. Usage counts come from the 294 pages in the preview index on that date. Rendered screenshots were captured from preview content with the repository code at 1280px wide. DA screenshots were captured in the da.live document editor (classic view, <strong>New Authoring</strong> switched off) on the same date. Select any image for full size. The block library, starter templates, shared copies, interface text, provider entries and open items were updated on December 14, 2026.</p>
 <div class="quick-links">
 <a href="#block-authoring">Author a block</a>
 <a href="#templates">Start a page from a template</a>
@@ -97,7 +97,7 @@
 <figure style="max-width:620px"><a href="https://main--nrg--adobedrago.aem.live/media/docs/handoff/metadata-da.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: The Metadata table at the end of the Reliant provider page in DA, with Title, Description and Image rows"><img src="https://main--nrg--adobedrago.aem.live/media/docs/handoff/metadata-da.jpg" width="801" height="423" loading="lazy" decoding="async" alt="The Metadata table at the end of the Reliant provider page in DA, with Title, Description and Image rows"></a><figcaption class="screenshot-note">The Metadata table on <code>/en/providers/reliant</code>.</figcaption></figure>
 <h3>Inserting blocks</h3>
 <p>In Experience Workspace, open a page and choose <strong>Content</strong> mode, then press <code>/</code> and choose a block, or open the tools panel and use <strong>Outline</strong> (hover a section, then <strong>add block</strong>) or <strong>Blocks</strong>. The blocks offered come from the site's block library (<code>/tools/sidekick/library/blocks.json</code> in DA). The most reliable way to get a correct structure is still to copy the block from an existing page listed in the catalog.</p>
-<p class="note warn"><strong>Block library needs a clean-up.</strong> The library currently registers Accordion (no such block exists in the code), contains three empty rows, and has example pages for Tabs and for Hero and Cards variants that the code does not style. Until a developer fixes it, copy blocks from the pages linked in the catalog. See <a href="#open-items">Open items</a>.</p>
+<p class="note"><strong>Block library.</strong> The library lists the 22 blocks authors use, each with an example page built from a real page of the site (<code>/tools/sidekick/blocks/&lt;block&gt;</code>). Insert blocks from there, or copy them from the pages linked in the catalog.</p>
 </section>
 
 <section id="templates">
@@ -110,10 +110,11 @@
 <thead><tr><th>Template</th><th>Contains</th><th>Use for</th></tr></thead>
 <tbody>
 <tr><td>Landing Page</td><td>ZIP Hero, Provider Cards, Reviews Carousel</td><td>Homepage-style pages</td></tr>
-<tr><td>Plans Page</td><td>Plan Cards (with the provider logo row)</td><td>ZIP results pages</td></tr>
+<tr><td>Plans Page</td><td>Plan Cards</td><td>ZIP results pages</td></tr>
 <tr><td>Personalized Page</td><td>Personalization, Pool Savings, Plan Cards</td><td>Personalized results such as <code>/personalized/92677</code></td></tr>
-<tr><td>Service Area Page</td><td>Article copy, Fetch Plans, Popular Areas, Metadata with <code>Template: area-service</code></td><td>New city pages under <code>areas-of-service</code></td></tr>
-<tr><td>FAQs <em>(file exists, not registered)</em></td><td>FAQ Category Cards, FAQ Accordion</td><td>Not offered in the library yet; see <a href="#open-items">Open items</a></td></tr>
+<tr><td>Service Area Page</td><td>Article copy and Metadata with <code>Template: area-service</code>; the template adds Fetch Plans and Popular Areas from the shared copies</td><td>New city pages under <code>areas-of-service</code></td></tr>
+<tr><td>FAQs Page</td><td>Secondary Nav, FAQ Hero, FAQ Category Cards, Details FAQ, Metadata</td><td>FAQs landing pages such as <code>/en/faqs</code></td></tr>
+<tr><td>Provider Page</td><td>Secondary Nav, Provider Hero, Details Cards (two), Provider Contact, Plan Explorer, Metadata, with Reliant's page as the sample</td><td>New provider pages, together with a provider entry</td></tr>
 </tbody>
 </table>
 </div>
@@ -123,17 +124,17 @@
 <li>Replace every example value, including the Metadata table. Keep the block names and the <code>Template</code> metadata row.</li>
 <li>Preview, check, then publish (see <a href="#publish">Preview and publish</a>).</li>
 </ol>
-<p>Provider pages have no starter template yet; duplicate an existing provider page as described in <a href="adding-a-provider.html">Adding a new provider</a>.</p>
+<p>For a new provider, start from the Provider Page template and follow <a href="adding-a-provider.html">Adding a new provider</a>, which also covers the provider entry.</p>
 <h3>2. Page templates in code (layout)</h3>
 <p>A page's <code>Template</code> metadata switches on a layout implemented in code. These are what make hundreds of pages look consistent, and a developer change to one of them updates every page that uses it at once.</p>
 <div class="table-scroll">
 <table>
 <thead><tr><th>Template value</th><th>Pages</th><th>What the code adds automatically</th></tr></thead>
 <tbody>
-<tr><td><code>area-service</code></td><td>125 city pages</td><td>Back link to Areas of Service, article layout with figures and captions, sticky Fetch Plans sidebar, Secondary Nav</td></tr>
+<tr><td><code>area-service</code></td><td>125 city pages</td><td>Back link to Areas of Service, article layout with figures and captions, sticky Fetch Plans sidebar and Popular Areas (both from the <a href="#shared-copies">shared copies</a>), Secondary Nav</td></tr>
 <tr><td><code>blog-post</code></td><td>101 posts</td><td>Back link, byline and reading time, ZIP card sidebar, Secondary Nav</td></tr>
 <tr><td><code>faq-category</code></td><td>10 category pages</td><td>Title with a category drop-down, back and "back to top" pills, Secondary Nav</td></tr>
-<tr><td><code>faq-question</code></td><td>24 question pages</td><td>Article layout with sticky Fetch Plans sidebar, "Posted on … by …" byline, back link to the FAQs</td></tr>
+<tr><td><code>faq-question</code></td><td>24 question pages</td><td>Article layout with sticky Fetch Plans sidebar (shared copy), "Posted on … by …" byline, back link to the FAQs; the question and answer come from the page's FAQ entry</td></tr>
 <tr><td><code>blog-index</code></td><td>1 (blog landing)</td><td>Marks the landing page so it is left out of the post list</td></tr>
 </tbody>
 </table>
@@ -222,8 +223,9 @@
 <tr><td>Details FAQ / FAQ Accordion</td><td>Question and answer text</td><td>Adding, removing or reordering questions</td></tr>
 <tr><td>Choice Guide</td><td>Step titles and copy</td><td>Illustration and step icons</td></tr>
 <tr><td>Reviews Carousel</td><td>Review text and author line</td><td>Adding or removing reviews</td></tr>
-<tr><td>Area List / Popular Areas</td><td>City names and excerpts</td><td>Adding entries (each needs its link)</td></tr>
-<tr><td>Fetch Plans</td><td>Intro text and button label on that page</td><td>— (to change all pages, see the next section)</td></tr>
+<tr><td>Area List</td><td>City names</td><td>Adding entries (each needs its link)</td></tr>
+<tr><td>Popular Areas</td><td>— (edit the shared copy, see the next section)</td><td>—</td></tr>
+<tr><td>Fetch Plans</td><td>— (edit the shared copy, see the next section)</td><td>—</td></tr>
 <tr><td>Columns</td><td>Text and images in each column</td><td>Adding or removing a column</td></tr>
 </tbody>
 </table>
@@ -251,12 +253,13 @@
 <tr><td>Look of a block everywhere (e.g. all plan cards)</td><td>Block code and CSS (developer)</td><td>Every page using the block</td><td>Merge to <code>main</code></td></tr>
 <tr><td>Brand colors, fonts, spacing, dark theme</td><td><code>styles/brand.css</code>, <code>styles/themes.css</code> (developer)</td><td>The whole site</td><td>Merge to <code>main</code></td></tr>
 <tr><td>Starting point for future pages</td><td>Starter templates in <code>/tools/sidekick/templates/</code></td><td>Only pages created afterwards</td><td>Nothing to publish</td></tr>
+<tr><td>Fetch Plans and Popular Areas on city and FAQ question pages</td><td>Shared copies in <code>/en/fragments/</code> and <code>/es/fragments/</code> (see <a href="#shared-copies">below</a>)</td><td>149 / 125 pages</td><td>Preview and publish the shared copy</td></tr>
 <tr><td>Interface text: labels, buttons and messages the code shows (for example "View plans", "Back to top")</td><td>Sheets <code>/en/placeholders</code>, <code>/es/placeholders</code>, <code>/placeholders</code> (see <a href="#ui-text">Interface text</a>)</td><td>Every page in that language</td><td>Preview and publish the sheet</td></tr>
 <tr><td>Redirects for moved or removed pages</td><td><code>redirects.json</code> sheet in DA</td><td>The listed addresses</td><td>Preview and publish the sheet</td></tr>
 </tbody>
 </table>
 </div>
-<h3>Content that repeats: shared copies</h3>
+<h3 id="shared-copies">Content that repeats: shared copies</h3>
 <p>Fetch Plans and Popular Areas appear on many pages (149 and 125) but are edited in one place: a shared copy per language and wording, which the page templates insert. Edit the shared copy, then preview and publish it; every page that uses it changes.</p>
 <div class="table-scroll">
 <table>
@@ -268,7 +271,7 @@
 </tbody>
 </table>
 </div>
-<p>A page that has its own Fetch Plans or Popular Areas block shows that block instead, so one page can have its own version when it needs one. Shared copies are kept out of the site index and search, and are marked noindex in the <code>/metadata</code> sheet. Because they load in the browser, their text isn't in the HTML that crawlers without JavaScript read.</p>
+<p>A page that has its own Fetch Plans or Popular Areas block shows that block instead, so one page can have its own version when it needs one. Since December 14, 2026 no city or FAQ question page has its own copy, and the Service Area starter template leaves both blocks out, so don't add them to new city pages. Shared copies are kept out of the site index and search, and are marked noindex in the <code>/metadata</code> sheet. Because they load in the browser, their text isn't in the HTML that crawlers without JavaScript read.</p>
 <h3 id="provider-entries">Provider details: provider entries</h3>
 <p>Each provider's name, logo, introduction, customer service number, hours and contact text are kept in one <strong>provider entry</strong> per language: a form in DA at <code>/en/provider-entries/&lt;page name&gt;</code> and <code>/es/provider-entries/&lt;page name&gt;</code> (Structured Content, schema <code>provider</code>). The entry shares its file name with the provider page. It fills in:</p>
 <ul>
@@ -446,7 +449,7 @@
 </ul>
 <h3>Assistant memory and skills</h3>
 <p>The assistant keeps project memory in <code>/.da/agent/memory.md</code> and a log of recent changes in <code>/.da/agent/recent-pages.json</code>. Prompts and skills are managed from the <strong>+</strong> menu (<strong>Manage Prompts</strong>, <strong>Manage Coworker</strong>).</p>
-<p class="note warn"><strong>Correct the memory before relying on it.</strong> The current memory file describes blocks and variants that do not exist in the code (Accordion, Tabs, Hero "left aligned/centered/dark", Cards "icon/two-up") and treats the block library as the source of truth. Replace those entries with the <a href="#block-catalog">block catalog</a> in this guide, and add rules such as "use absolute <code>content.da.live</code> image URLs in library pages" that are still valid.</p>
+<p class="note"><strong>The memory is current.</strong> It was rewritten from the code and DA content on December 10, 2026 (site, languages, page and starter templates, the 22-block catalog, library rules, FAQ entries, JSON-LD) and updated on December 14 for the shared copies, interface text and provider entries. Update it whenever blocks, templates or authoring rules change.</p>
 <h3>Developer-side AI agents</h3>
 <p>Developers also use coding agents (for example Claude Code with Adobe's AEM Edge Delivery skills) on the repository. These can build or change blocks, import pages from the original site, and push content to DA through its API. Treat them like any developer: work on a branch, open a pull request, review on a preview branch URL, and only then merge and publish.</p>
 <h3>Review checklist for structural changes</h3>
@@ -492,7 +495,7 @@
 <tr><td><a href="#block-details-faq">Details FAQ</a></td><td>Infers title, questions and button label from cell contents</td><td>—</td><td>—</td></tr>
 <tr><td><a href="#block-personalization">Personalization</a> and <a href="#block-pool-savings">Pool Savings</a></td><td>Badges split from text; "Save …" highlighting</td><td>—</td><td>Real personalization data</td></tr>
 <tr><td><a href="#block-provider-hero">Provider Hero</a></td><td>Detects detail vs landing layout; <code>areas</code> variant merges two images into one responsive picture and adds the ZIP form</td><td><code>scripts/zip-form.js</code></td><td>—</td></tr>
-<tr><td><a href="#block-plan-explorer">Plan Explorer</a> and <a href="#block-fetch-plans">Fetch Plans</a></td><td>ZIP search embedded in authored content</td><td><code>scripts/zip-form.js</code></td><td>Making Fetch Plans shared (fragment or template)</td></tr>
+<tr><td><a href="#block-plan-explorer">Plan Explorer</a> and <a href="#block-fetch-plans">Fetch Plans</a></td><td>ZIP search embedded in authored content</td><td><code>scripts/zip-form.js</code></td><td>Changes to the ZIP form or where it sends visitors</td></tr>
 <tr><td><a href="#block-blog-list">Blog List</a></td><td>Merges a bundled post snapshot with the query index; featured card and Load more</td><td><code>data/blog-posts.json</code>, <code>/query-index.json</code></td><td>Retiring the snapshot once all posts are indexed</td></tr>
 <tr><td><a href="#block-secondary-nav">Secondary Nav</a></td><td>Auto-inserted by template; reuses the nav menu; highlights the current section</td><td>The <code>nav</code> document</td><td>Which templates get it</td></tr>
 <tr><td><a href="#block-popular-areas">Popular Areas</a></td><td>Tag/heading/excerpt list built from free-form rows</td><td>—</td><td>Generating it automatically instead of per page</td></tr>
@@ -804,7 +807,7 @@
 <div class="block-visuals">
 <h4>Rendered and authoring views</h4>
 <p class="screenshot-note">Rendered from current preview content with the repository code (1280px wide). The DA screenshot shows the same block's table in the document editor; tall tables are cropped to their first 1,000 pixels. Select either image for full size.</p>
-<p class="reference-link">Capture source: <a href="https://da.live/edit#/adobedrago/nrg/en/areas-of-service/arlington">/en/areas-of-service/arlington in DA</a></p>
+<p class="reference-link">Capture source: <a href="https://da.live/edit#/adobedrago/nrg/en/areas-of-service/arlington">/en/areas-of-service/arlington in DA</a>, before the block moved to the shared copies</p>
 <div class="screenshot-pair"><figure><figcaption><strong>Rendered site block</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/handoff/fetch-plans.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Fetch Plans as rendered on the site"><img src="https://main--nrg--adobedrago.aem.live/media/docs/handoff/fetch-plans.jpg" width="318" height="316" loading="lazy" decoding="async" alt="Fetch Plans as rendered on the site"></a></figure><figure><figcaption><strong>DA editor view</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/handoff/fetch-plans-da.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Fetch Plans authoring view in da.live"><img src="https://main--nrg--adobedrago.aem.live/media/docs/handoff/fetch-plans-da.jpg" width="801" height="107" loading="lazy" decoding="async" alt="Fetch Plans authoring view in da.live"></a></figure></div>
 
 </div>
@@ -820,8 +823,8 @@
 <h4>Options and variants</h4>
 <p>No variants.</p>
 <h4>Authoring notes</h4>
-<p>Authored on each of the 149 area, FAQ question and similar pages, so changing its wording everywhere is a bulk operation (see <a href="#template-ops">Template-level operations</a>). The article templates move it into the sidebar.</p>
-<p class="reference-link">Used on 149 pages. Examples: <a href="https://main--nrg--adobedrago.aem.page/en/areas-of-service/arlington">/en/areas-of-service/arlington</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/areas-of-service/arlington">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/en/faqs/what-is-a-tdsp">/en/faqs/what-is-a-tdsp</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/faqs/what-is-a-tdsp">edit</a>)</p>
+<p>City and FAQ question pages don't contain it: their templates insert a shared copy in the sidebar (<code>fetch-plans</code> on city pages, <code>fetch-plans-faq</code> on FAQ question pages, in <code>/en/fragments/</code> and <code>/es/fragments/</code>). Edit the shared copy to change it on every page; see <a href="#shared-copies">Content that repeats</a>.</p>
+<p class="reference-link">Shown on 149 pages from the shared copies: <a href="https://main--nrg--adobedrago.aem.page/en/fragments/fetch-plans">/en/fragments/fetch-plans</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/fragments/fetch-plans">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/en/fragments/fetch-plans-faq">/en/fragments/fetch-plans-faq</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/fragments/fetch-plans-faq">edit</a>)</p>
 <p class="reference-link"><a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/fetch-plans/fetch-plans.js">Implementation</a> · <a href="#block-catalog">Back to catalog</a></p>
 </article>
 <article class="block-entry" id="block-blog-list">
@@ -886,7 +889,7 @@
 <div class="block-visuals">
 <h4>Rendered and authoring views</h4>
 <p class="screenshot-note">Rendered from current preview content with the repository code (1280px wide). The DA screenshot shows the same block's table in the document editor; tall tables are cropped to their first 1,000 pixels. Select either image for full size.</p>
-<p class="reference-link">Capture source: <a href="https://da.live/edit#/adobedrago/nrg/en/areas-of-service/arlington">/en/areas-of-service/arlington in DA</a></p>
+<p class="reference-link">Capture source: <a href="https://da.live/edit#/adobedrago/nrg/en/areas-of-service/arlington">/en/areas-of-service/arlington in DA</a>, before the block moved to the shared copies</p>
 <div class="screenshot-pair"><figure><figcaption><strong>Rendered site block</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/handoff/popular-areas.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Popular Areas as rendered on the site"><img src="https://main--nrg--adobedrago.aem.live/media/docs/handoff/popular-areas.jpg" width="1265" height="872" loading="lazy" decoding="async" alt="Popular Areas as rendered on the site"></a></figure><figure><figcaption><strong>DA editor view</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/handoff/popular-areas-da.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Popular Areas authoring view in da.live"><img src="https://main--nrg--adobedrago.aem.live/media/docs/handoff/popular-areas-da.jpg" width="801" height="645" loading="lazy" decoding="async" alt="Popular Areas authoring view in da.live"></a></figure></div>
 
 </div>
@@ -904,8 +907,8 @@
 <h4>Options and variants</h4>
 <p>No variants.</p>
 <h4>Authoring notes</h4>
-<p>Authored separately on all 125 area pages; see <a href="#template-ops">Template-level operations</a> before changing it site-wide.</p>
-<p class="reference-link">Used on 125 pages. Example: <a href="https://main--nrg--adobedrago.aem.page/en/areas-of-service/arlington">/en/areas-of-service/arlington</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/areas-of-service/arlington">edit</a>)</p>
+<p>City pages don't contain it: the area-service template inserts the shared copy (<code>/en/fragments/popular-areas</code>, <code>/es/fragments/popular-areas</code>) right after the article. Edit the shared copy to change it on every city page; see <a href="#shared-copies">Content that repeats</a>.</p>
+<p class="reference-link">Shown on 125 city pages from the shared copy: <a href="https://main--nrg--adobedrago.aem.page/en/fragments/popular-areas">/en/fragments/popular-areas</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/fragments/popular-areas">edit</a>)</p>
 <p class="reference-link"><a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/popular-areas/popular-areas.js">Implementation</a> · <a href="#block-catalog">Back to catalog</a></p>
 </article>
 <article class="block-entry" id="block-provider-cards">
@@ -1178,7 +1181,7 @@
 </table>
 </div>
 <h4>Options and variants</h4>
-<p>No variants in code. (The DA block library lists "2-col", "Three Columns" and "4 Columns" examples; these are just different cell counts.)</p>
+<p>No variants in code; the number of cells in the row sets the number of columns.</p>
 <h4>Authoring notes</h4>
 <p>Used on the About pages.</p>
 <p class="reference-link">Used on 3 pages. Examples: <a href="https://main--nrg--adobedrago.aem.page/en/about">/en/about</a> (<a href="https://da.live/edit#/adobedrago/nrg/en/about">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/es/about">/es/about</a> (<a href="https://da.live/edit#/adobedrago/nrg/es/about">edit</a>) · <a href="https://main--nrg--adobedrago.aem.page/about">/about</a> (<a href="https://da.live/edit#/adobedrago/nrg/about">edit</a>)</p>
@@ -1199,7 +1202,7 @@
 </table>
 </div>
 <h4>Options and variants</h4>
-<p>No variants in code. The DA library's "2-Up" and "Icon Cards" examples have no matching styles.</p>
+<p>No variants in code. Not in the block library: unused and unstyled for authoring.</p>
 <h4>Authoring notes</h4>
 <p>Not used on any site page at the reference date. Prefer Details Cards or Provider Cards, which match the site design.</p>
 <p class="reference-link">Not used on any page at the reference date.</p>
@@ -1220,7 +1223,7 @@
 </table>
 </div>
 <h4>Options and variants</h4>
-<p>No variants in code. The DA library's "Left Aligned", "Centered" and "Dark Overlay" examples have no matching styles.</p>
+<p>No variants in code. Not in the block library: unused and unstyled for authoring.</p>
 <h4>Authoring notes</h4>
 <p>Not used on any site page. Use ZIP Hero, Provider Hero or FAQ Hero.</p>
 <p class="reference-link">Not used on any page at the reference date.</p>
@@ -1243,8 +1246,8 @@
 <h4>Options and variants</h4>
 <p>No variants.</p>
 <h4>Authoring notes</h4>
-<p>Not used yet, but it is the tool for content that repeats on many pages (see <a href="#template-ops">Template-level operations</a>).</p>
-<p class="reference-link">Not used on any page at the reference date.</p>
+<p>Not placed on pages. The area-service and faq-question templates use its code to insert the shared copies of Fetch Plans and Popular Areas (see <a href="#shared-copies">Content that repeats</a>). Authors can still use it to include another document in a page.</p>
+<p class="reference-link">Not placed on any page; its code is used by the area-service and faq-question templates.</p>
 <p class="reference-link"><a href="https://github.com/AdobeDrago/nrg/blob/main/blocks/fragment/fragment.js">Implementation</a> · <a href="#block-catalog">Back to catalog</a></p>
 </article>
 <article class="block-entry" id="block-header">
@@ -1348,19 +1351,15 @@
 <table>
 <thead><tr><th>Item</th><th>Impact</th><th>Suggested fix</th><th>Owner</th></tr></thead>
 <tbody>
-<tr><td>Block library (<code>blocks.json</code>) registers Accordion, has 3 empty rows, and its example pages include Tabs and Hero/Cards variants with no code</td><td>Authors can insert blocks that render unstyled</td><td>Register only real blocks (catalog above) with an example page each</td><td>Developer</td></tr>
-<tr><td>FAQs starter template exists but isn't registered; no Provider Page template</td><td>Fewer starting points for authors</td><td>Add both rows to <code>templates.json</code></td><td>Developer / lead author</td></tr>
-<tr><td>Assistant memory (<code>/.da/agent/memory.md</code>) describes non-existent blocks</td><td>Assistant may build broken content</td><td>Rewrite from this catalog</td><td>Lead author</td></tr>
 <tr><td>Accent button (bold + italic link) has no style</td><td>Looks like a primary button</td><td>Define it in <code>styles.css</code> or stop using it</td><td>Developer</td></tr>
 <tr><td>Provider page icons are dark on dark cards in dark mode</td><td>Low contrast</td><td>Light icon versions or a logo plate</td><td>Author / developer</td></tr>
-<tr><td>Fetch Plans (149 pages) and Popular Areas (125 pages) are authored per page</td><td>Site-wide wording changes are bulk edits</td><td>Move into a fragment or template</td><td>Developer</td></tr>
 <tr><td>Top-level pages without a language prefix duplicate <code>/en/</code></td><td>Double maintenance (nav, footer, plans data, homepage)</td><td>Decide to keep or redirect to <code>/en/</code></td><td>Product owner</td></tr>
 <tr><td>Old HTML files at the repository root (<code>index.html</code>, <code>faqs.html</code>, <code>about.html</code>, <code>plans.html</code>, <code>nav.html</code>, <code>footer.html</code>)</td><td>Local development shows them instead of DA content</td><td>Remove from the repository</td><td>Developer</td></tr>
-<tr><td>The authored Plan Cards on <code>/en/plans</code> contain a stray <code>{dynamic_content}</code> placeholder after the first card's term</td><td>Shows on the page when there is no ZIP in the address</td><td>Delete the placeholder in DA, then preview and publish</td><td>Author</td></tr>
-<tr><td>Cards, Hero, ZIP CTA and Fragment are unused</td><td>None</td><td>Keep for future use or remove</td><td>Developer</td></tr>
+<tr><td>Cards, Hero and ZIP CTA are unused</td><td>None</td><td>Keep for future use or remove (keep Fragment: the page templates use its code)</td><td>Developer</td></tr>
 </tbody>
 </table>
 </div>
+<p>Resolved since the handoff: the block library, the FAQs and Provider Page starter templates and the assistant memory (#67); shared copies of Fetch Plans and Popular Areas, now used by every city and FAQ question page (#67); interface text in placeholders sheets (#67); provider details in provider entries, so adding a provider needs no developer (#68); and the stray <code>{dynamic_content}</code> placeholder on <code>/en/plans</code>.</p>
 </section>
 
 <section id="troubleshooting">
