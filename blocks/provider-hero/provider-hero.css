@@ -7,9 +7,11 @@
   padding: 77px 40px 64px; /* the original's 155px, less its 78px header */
 }
 
+/* live hero-inner-1 starts at y=0 under the fixed header (136px padding-top);
+   subtract our in-flow header height dynamically */
 .provider-hero.landing {
   grid-template-areas: "title" "image" "intro";
-  padding: 64px 40px 0;
+  padding: calc(136px - var(--nav-height)) var(--space-40) var(--space-64);
 }
 
 .provider-hero .provider-hero-back {
@@ -69,8 +71,6 @@
   background: var(--color-accent);
 }
 
-.provider-hero.landing .provider-hero-title { margin-top: 40px; }
-
 .provider-hero.landing .provider-hero-title::after {
   bottom: -40px;
   background: var(--color-accent-strong);
@@ -85,7 +85,7 @@
 
 .provider-hero.landing .provider-hero-image {
   max-width: 340px;
-  margin: 56px 0 0;
+  margin: 98px auto 0;
 }
 
 .provider-hero .provider-hero-image img {
@@ -102,7 +102,7 @@
 
 .provider-hero.landing .provider-hero-intro {
   max-width: 580px;
-  margin: 32px 0 48px;
+  margin: var(--space-40) 0 0;
 }
 
 /* direct paragraphs only: the areas ZIP search sits in the intro, and its error is a <p> */
@@ -133,17 +133,23 @@
   }
 
   /* the image spans both rows, so the title row stays auto and the intro row
-     takes the leftover height */
+     takes the leftover height; live hero-inner-1 has 260px top padding under
+     the fixed header + secondary nav */
   .provider-hero.landing {
     grid-template:
       "title . image" auto
       "intro . image" 1fr
       / minmax(0, 580px) 1fr auto;
-    padding: 135px 30px 0 105px;
+    padding: calc(260px - var(--nav-height) - var(--provider-hero-secondary-nav, 0px)) 30px 0 105px;
+  }
+
+  main:has(.secondary-nav) .provider-hero.landing {
+    --provider-hero-secondary-nav: var(--layout-secondary-nav-height);
   }
 
   .provider-hero .provider-hero-back { margin: 0 0 64px -75px; }
   .provider-hero .provider-hero-title { max-width: 470px; }
+  .provider-hero.landing .provider-hero-title { margin-top: var(--space-40); }
 
   .provider-hero .provider-hero-title h1,
   .provider-hero .provider-hero-title h2 { font-size: 64px; }
@@ -158,7 +164,7 @@
   }
 
   .provider-hero.landing .provider-hero-image {
-    align-self: center;
+    align-self: start;
     max-width: 340px;
     margin: 0 64px 32px 0;
   }
@@ -173,7 +179,10 @@
   .provider-hero .provider-hero-title h1,
   .provider-hero .provider-hero-title h2 { font-size: 72px; }
 
-  .provider-hero.landing { padding: 135px 100px 0 160px; }
+  .provider-hero.landing {
+    padding-right: 100px;
+    padding-left: 160px;
+  }
   .provider-hero.landing .provider-hero-image { margin-right: 96px; }
 }
 

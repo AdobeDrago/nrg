@@ -26,7 +26,7 @@
     padding: 0;
     list-style: none;
     font-size: 17px;
-    line-height: 22px;
+    line-height: var(--layout-secondary-nav-line-height);
   }
 
   .secondary-nav a:any-link {
@@ -43,7 +43,7 @@
 }
 
 @media (width >= 1440px) {
-    .secondary-nav {
-        padding-top: 32px;
-    }
+  .secondary-nav {
+    padding-top: var(--space-32);
+  }
 }
