@@ -1,0 +1,7 @@
+# Point git at the repo's commit template, unless the developer already set a global one.
+# husky runs hooks with `sh -e`, so a missing global setting must not end the script.
+command -v git >/dev/null 2>&1 || exit 0
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0 # e.g. npm install outside a clone
+if [ -z "$(git config --global commit.template || true)" ] && [ -f .github/.gitmessage ]; then
+  git config --local commit.template .github/.gitmessage
+fi
