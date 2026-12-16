@@ -87,3 +87,46 @@ indices:
       lastModified:
         select: none
         value: dateValue(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+
+  # Per-language indexes for the sitemaps in helix-sitemap.yaml. They leave out the shared
+  # documents, the Structured Content entries, drafts and the per-ZIP Personalized demo page;
+  # pages marked noindex drop out through the robots property.
+  en:
+    include:
+      - /en/**
+    exclude:
+      - /en/nav
+      - /en/footer
+      - /en/fragments/**
+      - /en/faq-entries/**
+      - /en/provider-entries/**
+      - /en/drafts/**
+      - /en/personalized/**
+    target: /en/query-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: dateValue(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+
+  es:
+    include:
+      - /es/**
+    exclude:
+      - /es/nav
+      - /es/footer
+      - /es/fragments/**
+      - /es/faq-entries/**
+      - /es/provider-entries/**
+      - /es/drafts/**
+      - /es/personalized/**
+    target: /es/query-index.json
+    properties:
+      robots:
+        select: head > meta[name="robots"]
+        value: attribute(el, "content")
+      lastModified:
+        select: none
+        value: dateValue(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")

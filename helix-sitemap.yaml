@@ -1,0 +1,26 @@
+# English and Spanish sitemaps with hreflang links between a page and its translation, which
+# share a path: /en/faqs/what-is-a-tdsp <-> /es/faqs/what-is-a-tdsp. English is the default
+# (x-default). The sources are the per-language indexes in helix-query.yaml. The site has no
+# production domain, so the URLs use the live host.
+# Rebuild with the admin API (POST https://admin.hlx.page/sitemap/adobedrago/nrg/main/sitemap-en.xml)
+# after the indexes change; see https://www.aem.live/developer/sitemap
+sitemaps:
+  site:
+    origin: https://main--nrg--adobedrago.aem.live
+    default: en
+    lastmod: YYYY-MM-DD
+    languages:
+      en:
+        source: /en/query-index.json
+        destination: /sitemap-en.xml
+        hreflang: en
+        alternate: /en/{path}
+      es:
+        source: /es/query-index.json
+        destination: /sitemap-es.xml
+        hreflang: es
+        alternate: /es/{path}
+
+index:
+  - /sitemap-en.xml
+  - /sitemap-es.xml
