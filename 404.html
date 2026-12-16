@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Page not found - everything energy</title>
+  <script type="text/javascript">
+    window.isErrorPage = true;
+    window.errorCode = '404';
+    // addresses outside /en/ and /es/ use the English menu and footer (the root /nav isn't published)
+    if (!/^\/(en|es)\//.test(window.location.pathname)) {
+      ['nav', 'footer'].forEach((name) => {
+        const meta = document.createElement('meta');
+        meta.name = name;
+        meta.content = `/en/${name}`;
+        document.head.append(meta);
+      });
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Page not found">
+  <meta name="robots" content="noindex">
+  <!-- templates/error-page fills in the text for the page's language and adds the links -->
+  <meta name="template" content="error-page">
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+  <script src="/scripts/aem.js" type="module"></script>
+  <script src="/scripts/scripts.js" type="module"></script>
+  <script type="module">
+    import { sampleRUM } from '/scripts/aem.js';
+    sampleRUM('404', { source: document.referrer });
+  </script>
+  <link rel="stylesheet" href="/styles/styles.css">
+</head>
+
+<body>
+  <header></header>
+  <main>
+    <div>
+      <h1>404 - Something went wrong!</h1>
+    </div>
+  </main>
+  <footer></footer>
+</body>
+
+</html>
