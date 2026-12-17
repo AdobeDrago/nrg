@@ -74,6 +74,11 @@
   line-height: 1.5;
 }
 
+.choice-guide .choice-guide-summary p a:any-link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .choice-guide .choice-guide-summary strong,
 .choice-guide .choice-guide-summary h4 {
   display: inline;

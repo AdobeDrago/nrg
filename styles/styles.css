@@ -133,8 +133,8 @@ a.button:hover, a.button:focus, button:hover, button:focus {
 
 a.button.secondary, button.secondary {
   background-color: unset;
-  border: var(--border-width-strong) solid var(--color-action-accent);
-  color: var(--color-action-accent);
+  border: var(--border-width-strong) solid var(--color-action-accent-outline);
+  color: var(--color-action-accent-outline);
 }
 
 main img {
