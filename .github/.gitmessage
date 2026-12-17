@@ -1,0 +1,32 @@
+
+# ^ Subject: <type>(<scope>): <subject>     e.g. fix(cards-plans): keep price on one line
+#
+# Body (optional): what changed and why, one "- " bullet per point.
+#
+# Footer (optional): Refs #<issue>, Fix #<issue>, or BREAKING CHANGE: <what breaks>
+#
+# --------------------------------------------------------------------------------
+# Conventional Commits 1.0. Checked by commitlint on commit and in CI.
+#
+# Subject rules
+#   - all lowercase, imperative mood ("add", not "added"), no trailing period
+#   - 72 characters max, including type and scope
+#   - leave one blank line between the subject and the body
+#   - breaking change: add "!" after the type or scope, e.g. feat(scripts)!: ...
+#
+# Types
+#   feat      a new feature or significant new functionality
+#   fix       a bug fix
+#   docs      documentation only (README, docs/, comments)
+#   style     formatting only: whitespace, semicolons; no behavior change
+#   refactor  restructuring that neither fixes a bug nor adds a feature
+#   perf      a change that improves performance
+#   test      adding or correcting tests
+#   build     dependencies or build tooling (package.json, npm)
+#   ci        CI configuration and scripts (.github/, tools/lint/)
+#   chore     maintenance that doesn't change site code
+#   revert    reverting an earlier commit
+#
+# Scope: the area changed, e.g. a block name, scripts, styles, tools, git
+#
+# Lines starting with # are removed from the message.
