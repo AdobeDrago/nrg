@@ -98,7 +98,7 @@ export function decorateMain(main) {
   decorateButtons(main);
 }
 
-const TEMPLATES = ['blog-post', 'area-service', 'faq-category', 'faq-question'];
+const TEMPLATES = ['blog-post', 'area-service', 'faq-category', 'faq-question', 'error-page'];
 
 /**
  * Loads /templates/{name}/{name}.css|js when the page has a known `template` metadata

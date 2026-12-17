@@ -1,0 +1,39 @@
+/* 404 page (404.html) — matches everythingenergy.com's "404 - Something went wrong!" hero */
+main > .section.error-page-section { padding: 96px 40px 64px; }
+
+.error-page-content {
+  max-width: 630px;
+  margin: 0 auto;
+}
+
+.error-page-content h1 {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.error-page-content .error-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 40px 0 0;
+}
+
+.error-page-content .error-page-actions .button { margin: 0; }
+
+.error-page-content .zip-search {
+  max-width: 400px;
+  margin-top: 48px;
+}
+
+.error-page-content .error-page-faqs {
+  margin: 24px 0 0;
+  font-weight: 600;
+}
+
+@media (width >= 900px) {
+  main > .section.error-page-section { padding: 150px 0 60px; }
+
+  .error-page-content h1 { font-size: 64px; }
+}
