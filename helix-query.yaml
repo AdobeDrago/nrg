@@ -90,7 +90,8 @@ indices:
 
   # Per-language indexes for the sitemaps in helix-sitemap.yaml. They leave out the shared
   # documents, the Structured Content entries, drafts and the per-ZIP Personalized demo page;
-  # pages marked noindex drop out through the robots property.
+  # pages marked noindex drop out through the robots property. lastModified is in seconds since
+  # 1970 (parseTimestamp), which the sitemap's lastmod needs; dateValue gives a spreadsheet day number.
   en:
     include:
       - /en/**
@@ -109,7 +110,7 @@ indices:
         value: attribute(el, "content")
       lastModified:
         select: none
-        value: dateValue(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
 
   es:
     include:
@@ -129,4 +130,4 @@ indices:
         value: attribute(el, "content")
       lastModified:
         select: none
-        value: dateValue(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
+        value: parseTimestamp(headers["last-modified"], "ddd, DD MMM YYYY hh:mm:ss GMT")
