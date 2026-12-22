@@ -33,6 +33,7 @@
   --color-link-accent: var(--palette-pink-300);
   --color-link-accent-hover: var(--palette-purple-300);
   --color-link-plain: var(--palette-blue-500);
+  --color-action-accent-outline: var(--palette-pink-400);
   --color-accent: var(--palette-pink-400);
   --color-accent-strong: var(--palette-purple-300);
   --color-accent-tint: color-mix(in srgb, var(--palette-purple-300) 16%, transparent);

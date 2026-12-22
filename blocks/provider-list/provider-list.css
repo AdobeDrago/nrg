@@ -98,9 +98,9 @@ main .section.provider-list-container {
   box-sizing: border-box;
   width: 130px;
   height: 40px;
-  border: var(--border-width-strong) solid var(--color-action-accent);
+  border: var(--border-width-strong) solid var(--color-action-accent-outline);
   border-radius: 50px;
-  color: var(--color-action-accent);
+  color: var(--color-action-accent-outline);
   font-size: 16px;
   font-weight: 600;
   line-height: 36px;
@@ -111,6 +111,7 @@ main .section.provider-list-container {
 .provider-list a.provider-list-cta:hover,
 .provider-list a.provider-list-cta:focus-visible {
   background: var(--color-action-accent);
+  border-color: var(--color-action-accent);
   color: var(--color-action-accent-text);
 }
 

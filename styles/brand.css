@@ -164,9 +164,10 @@
   --color-action-primary-hover: var(--palette-pink-500);
   --color-action-primary-strong: var(--palette-purple-600);
   --color-action-primary-text: var(--palette-white);
-  --color-action-accent: var(--palette-pink-500);
+  --color-action-accent: var(--palette-pink-600);
   --color-action-accent-hover: var(--palette-purple-500);
   --color-action-accent-text: var(--palette-white);
+  --color-action-accent-outline: var(--color-action-accent);
   --color-action-selected: var(--palette-purple-500);
   --color-action-selected-text: var(--palette-white);
 
