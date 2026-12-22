@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What AI crawlers can read on an AEM Edge Delivery Services page: the Everything Energy prototype fetched as GPTBot, side by side with what a browser shows.">
+<title>What AI crawlers see | Everything Energy</title>
+<link rel="stylesheet" href="site-handoff.css">
+</head>
+<body class="author-guide">
+<a class="skip-link" href="#main">Skip to the demo</a>
+<header class="guide-header">
+<a href="./">NRG documentation</a>
+<span>What AI crawlers see</span>
+</header>
+<div class="guide-layout">
+<nav class="guide-nav" aria-label="Demo contents">
+<h2>In this demo</h2>
+<a href="#start">Overview</a>
+<a href="#method">How to check a page</a>
+<a href="#summary">Summary</a>
+<a href="#page-home">Home page</a>
+<a href="#page-provider">Provider page</a>
+<a href="#page-provider-es">Provider page (Spanish)</a>
+<a href="#page-area">City (area of service) page</a>
+<a href="#page-faqs">FAQs page</a>
+<a href="#page-faq-question">FAQ question page</a>
+<a href="#page-plans">Plans for a ZIP code</a>
+<a href="#checker">AI Content Visibility Checker</a>
+<a href="#findings">What this shows</a>
+</nav>
+<main id="main">
+
+<section id="start">
+<p class="eyebrow">Everything Energy · AEM Edge Delivery Services · AI visibility</p>
+<h1>What AI crawlers see</h1>
+<p class="lead">AI crawlers such as GPTBot, ClaudeBot and PerplexityBot read a page's HTML and don't run JavaScript. This demo fetches 7 pages of the Everything Energy prototype the way those crawlers do and puts the result next to what a browser shows.</p>
+<p>Edge Delivery Services writes each page's authored text into the HTML it serves, so most of what an author types is readable without JavaScript. What a block builds in the browser is not: the header and footer, content loaded from sheets, Structured Content entries and shared copies, and the JSON-LD the site generates from the rendered page.</p>
+<p class="note"><strong>Captured December 22, 2026</strong> from <code>main--nrg--adobedrago.aem.live</code> at 1280px wide (first 1,600 pixels of each page). The site is a prototype and won't go live: its <code>robots.txt</code> blocks all crawlers, so this demo simulates a crawler rather than recording a real visit.</p>
+</section>
+
+<section id="method">
+<h2>How to check a page</h2>
+<p>Fetch the page with an AI crawler's user agent. What comes back is everything that crawler can read:</p>
+<pre><code>curl -s -A "Mozilla/5.0 (compatible; GPTBot/1.0; +https://openai.com/gptbot)" \
+  https://main--nrg--adobedrago.aem.live/en/faqs</code></pre>
+<p>Look for specific things in it, for example the JSON-LD types, or whether the header has any links:</p>
+<pre><code>curl -s -A "GPTBot/1.0" https://main--nrg--adobedrago.aem.live/en/faqs | grep -o '"@type":"[A-Za-z]*"'
+curl -s -A "GPTBot/1.0" https://main--nrg--adobedrago.aem.live/en/faqs | grep -o '&lt;header&gt;.*&lt;/header&gt;'</code></pre>
+<p>Then open the same page in a browser with developer tools (<strong>Elements</strong> tab): anything in the rendered page that isn't in the curl output is invisible to the crawler.</p>
+<p class="note"><strong>About the "crawler" screenshots.</strong> Edge Delivery hides the page body until its JavaScript has decorated the page, so a page opened with JavaScript switched off is blank. The crawler screenshots show the same HTML with only that hiding rule switched off: no blocks are built and nothing is loaded, which is what the crawler has to work with.</p>
+</section>
+
+<section id="summary">
+<h2>Summary</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Page</th><th>Words in the HTML</th><th>Words after JavaScript</th><th>JSON-LD in the HTML</th><th>JSON-LD added in the browser</th><th>Header and footer links (HTML / browser)</th></tr></thead>
+<tbody>
+<tr><td><a href="https://main--nrg--adobedrago.aem.live/en/">/en/</a></td><td>237</td><td>135</td><td>Organization, WebSite</td><td>—</td><td>0 / 25</td></tr>
+<tr><td><a href="https://main--nrg--adobedrago.aem.live/en/providers/reliant">/en/providers/reliant</a></td><td>400</td><td>409</td><td>Organization, WebSite</td><td>Organization</td><td>0 / 25</td></tr>
+<tr><td><a href="https://main--nrg--adobedrago.aem.live/es/providers/reliant">/es/providers/reliant</a></td><td>483</td><td>495</td><td>Organization, WebSite</td><td>Organization</td><td>0 / 24</td></tr>
+<tr><td><a href="https://main--nrg--adobedrago.aem.live/en/areas-of-service/arlington">/en/areas-of-service/arlington</a></td><td>445</td><td>649</td><td>Organization, WebSite</td><td>—</td><td>0 / 25</td></tr>
+<tr><td><a href="https://main--nrg--adobedrago.aem.live/en/faqs">/en/faqs</a></td><td>93</td><td>180</td><td>Organization, WebSite</td><td>FAQPage</td><td>0 / 25</td></tr>
+<tr><td><a href="https://main--nrg--adobedrago.aem.live/en/faqs/what-is-a-tdsp">/en/faqs/what-is-a-tdsp</a></td><td>124</td><td>135</td><td>Organization, WebSite</td><td>FAQPage</td><td>0 / 25</td></tr>
+<tr><td><a href="https://main--nrg--adobedrago.aem.live/en/plans?zip=75001">/en/plans?zip=75001</a></td><td>179</td><td>555</td><td>Organization, WebSite</td><td>CollectionPage</td><td>0 / 25</td></tr>
+</tbody></table></div>
+<p>Word counts cover the page body only. The home page has more words in the HTML than on screen, because the browser shows one review at a time in the carousel.</p>
+</section>
+
+<section id="pages">
+<h2>Page by page</h2>
+<section id="page-home">
+<h3>Home page</h3>
+<p><code>/en/</code> · ZIP Hero, Provider Cards, Reviews Carousel</p>
+<div class="screenshot-pair"><figure><figcaption><strong>Crawler (the HTML, no JavaScript)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/home-crawler.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Home page as a crawler that doesn't run JavaScript gets it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/home-crawler.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Home page as a crawler that doesn't run JavaScript gets it"></a></figure><figure><figcaption><strong>Browser (JavaScript on)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/home-browser.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Home page as a browser shows it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/home-browser.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Home page as a browser shows it"></a></figure></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>In the HTML (crawler)</th><th>After JavaScript (browser)</th></tr></thead>
+<tbody>
+<tr><td>Words in the page body</td><td>237</td><td>135</td></tr>
+<tr><td>Heading</td><td>Find your energy match.</td><td>Find your energy match.</td></tr>
+<tr><td>JSON-LD</td><td>Organization, WebSite</td><td>Organization, WebSite</td></tr>
+<tr><td>Header and footer links</td><td>0</td><td>25</td></tr>
+</tbody></table></div>
+<p><strong>A crawler gets:</strong></p>
+<ul><li>The headline, the ZIP form labels, the featured providers and the reviews: all written into the page.</li><li>The site-wide Organization and WebSite JSON-LD.</li></ul>
+<p><strong>A crawler misses:</strong></p>
+<ul><li>The header and footer, with their links to every section.</li><li>The ZIP search itself: it works only in a browser.</li></ul>
+
+<p><strong>AI Content Visibility Checker:</strong> citation readability <strong>100%</strong>, 57 missing words (Perfect: AI agents can access all content).</p><figure class="checker-shot"><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-home.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: checker result for /en/"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-home.jpg" width="1850" height="988" loading="lazy" decoding="async" alt="AI Content Visibility Checker result for /en/: 100% citation readability"></a><figcaption>AI Content Visibility Checker on /en/</figcaption></figure>
+</section>
+
+<section id="page-provider">
+<h3>Provider page</h3>
+<p><code>/en/providers/reliant</code> · Provider Hero, Details Cards, Provider Contact, Plan Explorer</p>
+<div class="screenshot-pair"><figure><figcaption><strong>Crawler (the HTML, no JavaScript)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-crawler.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Provider page as a crawler that doesn't run JavaScript gets it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-crawler.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Provider page as a crawler that doesn't run JavaScript gets it"></a></figure><figure><figcaption><strong>Browser (JavaScript on)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-browser.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Provider page as a browser shows it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-browser.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Provider page as a browser shows it"></a></figure></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>In the HTML (crawler)</th><th>After JavaScript (browser)</th></tr></thead>
+<tbody>
+<tr><td>Words in the page body</td><td>400</td><td>409</td></tr>
+<tr><td>Heading</td><td>Reliant Energy</td><td>Reliant Energy</td></tr>
+<tr><td>JSON-LD</td><td>Organization, WebSite</td><td>Organization ×2, WebSite</td></tr>
+<tr><td>Header and footer links</td><td>0</td><td>25</td></tr>
+</tbody></table></div>
+<p><strong>A crawler gets:</strong></p>
+<ul><li>The provider name, introduction, benefit cards and the phone number, from the page's own copy.</li></ul>
+<p><strong>A crawler misses:</strong></p>
+<ul><li>The provider's Organization JSON-LD, built in the browser from the provider entry.</li><li>The header and footer.</li></ul>
+<p class="note">The hero and contact band are filled in from the provider entry in the browser. The page keeps the same copy as a fallback, which is what a crawler reads, so it has to stay in step with the entry.</p>
+<p><strong>AI Content Visibility Checker:</strong> citation readability <strong>83%</strong>, 111 missing words (Good visibility with room for improvement).</p><figure class="checker-shot"><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-provider.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: checker result for /en/providers/reliant"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-provider.jpg" width="1806" height="964" loading="lazy" decoding="async" alt="AI Content Visibility Checker result for /en/providers/reliant: 83% citation readability"></a><figcaption>AI Content Visibility Checker on /en/providers/reliant</figcaption></figure>
+</section>
+
+<section id="page-provider-es">
+<h3>Provider page (Spanish)</h3>
+<p><code>/es/providers/reliant</code> · Same as the English provider page</p>
+<div class="screenshot-pair"><figure><figcaption><strong>Crawler (the HTML, no JavaScript)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-es-crawler.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Provider page (Spanish) as a crawler that doesn't run JavaScript gets it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-es-crawler.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Provider page (Spanish) as a crawler that doesn't run JavaScript gets it"></a></figure><figure><figcaption><strong>Browser (JavaScript on)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-es-browser.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Provider page (Spanish) as a browser shows it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/provider-es-browser.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Provider page (Spanish) as a browser shows it"></a></figure></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>In the HTML (crawler)</th><th>After JavaScript (browser)</th></tr></thead>
+<tbody>
+<tr><td>Words in the page body</td><td>483</td><td>495</td></tr>
+<tr><td>Heading</td><td>Reliant Energy</td><td>Reliant Energy</td></tr>
+<tr><td>JSON-LD</td><td>Organization, WebSite</td><td>Organization ×2, WebSite</td></tr>
+<tr><td>Header and footer links</td><td>0</td><td>24</td></tr>
+</tbody></table></div>
+<p><strong>A crawler gets:</strong></p>
+<ul><li>The Spanish introduction, cards and contact text.</li><li>The brand name &quot;Reliant Energy&quot; as the heading, and the back link to the Spanish providers page.</li></ul>
+<p><strong>A crawler misses:</strong></p>
+<ul><li>The provider's Organization JSON-LD, and the header and footer.</li></ul>
+<p class="note">Before this demo the Spanish provider pages had stale fallback copy: crawlers saw the machine-translated heading &quot;Energía confiable&quot; while browsers showed &quot;Reliant Energy&quot;, and four pages linked back to the English test site. The five pages were corrected on December 22, 2026.</p>
+<p><strong>AI Content Visibility Checker:</strong> citation readability <strong>85%</strong>, 111 missing words (Good visibility with room for improvement).</p><figure class="checker-shot"><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-provider-es.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: checker result for /es/providers/reliant"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-provider-es.jpg" width="1753" height="942" loading="lazy" decoding="async" alt="AI Content Visibility Checker result for /es/providers/reliant: 85% citation readability"></a><figcaption>AI Content Visibility Checker on /es/providers/reliant</figcaption></figure>
+</section>
+
+<section id="page-area">
+<h3>City (area of service) page</h3>
+<p><code>/en/areas-of-service/arlington</code> · Article text; Fetch Plans and Popular Areas from shared copies</p>
+<div class="screenshot-pair"><figure><figcaption><strong>Crawler (the HTML, no JavaScript)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/area-crawler.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: City (area of service) page as a crawler that doesn't run JavaScript gets it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/area-crawler.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="City (area of service) page as a crawler that doesn't run JavaScript gets it"></a></figure><figure><figcaption><strong>Browser (JavaScript on)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/area-browser.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: City (area of service) page as a browser shows it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/area-browser.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="City (area of service) page as a browser shows it"></a></figure></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>In the HTML (crawler)</th><th>After JavaScript (browser)</th></tr></thead>
+<tbody>
+<tr><td>Words in the page body</td><td>445</td><td>649</td></tr>
+<tr><td>Heading</td><td>Arlington</td><td>Arlington</td></tr>
+<tr><td>JSON-LD</td><td>Organization, WebSite</td><td>Organization, WebSite</td></tr>
+<tr><td>Header and footer links</td><td>0</td><td>25</td></tr>
+</tbody></table></div>
+<p><strong>A crawler gets:</strong></p>
+<ul><li>The whole article: the city introduction, plan types and how a bill is calculated.</li></ul>
+<p><strong>A crawler misses:</strong></p>
+<ul><li>The Fetch Plans card and the Popular Areas links to other cities: both are shared copies loaded in the browser.</li><li>The header and footer.</li></ul>
+
+<p><strong>AI Content Visibility Checker:</strong> citation readability <strong>72%</strong>, 229 missing words (Fair: half your content is accessible).</p><figure class="checker-shot"><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-area.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: checker result for /en/areas-of-service/arlington"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-area.jpg" width="1812" height="965" loading="lazy" decoding="async" alt="AI Content Visibility Checker result for /en/areas-of-service/arlington: 72% citation readability"></a><figcaption>AI Content Visibility Checker on /en/areas-of-service/arlington</figcaption></figure>
+</section>
+
+<section id="page-faqs">
+<h3>FAQs page</h3>
+<p><code>/en/faqs</code> · FAQ Hero, FAQ Category Cards, Details FAQ</p>
+<div class="screenshot-pair"><figure><figcaption><strong>Crawler (the HTML, no JavaScript)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faqs-crawler.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: FAQs page as a crawler that doesn't run JavaScript gets it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faqs-crawler.jpg" width="1280" height="973" loading="lazy" decoding="async" alt="FAQs page as a crawler that doesn't run JavaScript gets it"></a></figure><figure><figcaption><strong>Browser (JavaScript on)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faqs-browser.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: FAQs page as a browser shows it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faqs-browser.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="FAQs page as a browser shows it"></a></figure></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>In the HTML (crawler)</th><th>After JavaScript (browser)</th></tr></thead>
+<tbody>
+<tr><td>Words in the page body</td><td>93</td><td>180</td></tr>
+<tr><td>Heading</td><td>Frequently asked questions</td><td>Frequently asked questions</td></tr>
+<tr><td>JSON-LD</td><td>Organization, WebSite</td><td>Organization, WebSite, FAQPage</td></tr>
+<tr><td>Header and footer links</td><td>0</td><td>25</td></tr>
+</tbody></table></div>
+<p><strong>A crawler gets:</strong></p>
+<ul><li>The five category titles and descriptions.</li><li>The two &quot;Most frequently asked&quot; questions, as links.</li></ul>
+<p><strong>A crawler misses:</strong></p>
+<ul><li>The answers to the &quot;Most frequently asked&quot; questions: they come from FAQ entries in the browser.</li><li>The FAQPage JSON-LD and the question search.</li></ul>
+
+<p><strong>AI Content Visibility Checker:</strong> citation readability <strong>42%</strong>, 319 missing words (Fair: half your content is accessible).</p><figure class="checker-shot"><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-faqs.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: checker result for /en/faqs"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-faqs.jpg" width="1764" height="960" loading="lazy" decoding="async" alt="AI Content Visibility Checker result for /en/faqs: 42% citation readability"></a><figcaption>AI Content Visibility Checker on /en/faqs</figcaption></figure>
+</section>
+
+<section id="page-faq-question">
+<h3>FAQ question page</h3>
+<p><code>/en/faqs/what-is-a-tdsp</code> · Article text, Fetch Plans sidebar</p>
+<div class="screenshot-pair"><figure><figcaption><strong>Crawler (the HTML, no JavaScript)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faq-question-crawler.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: FAQ question page as a crawler that doesn't run JavaScript gets it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faq-question-crawler.jpg" width="1280" height="900" loading="lazy" decoding="async" alt="FAQ question page as a crawler that doesn't run JavaScript gets it"></a></figure><figure><figcaption><strong>Browser (JavaScript on)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faq-question-browser.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: FAQ question page as a browser shows it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/faq-question-browser.jpg" width="1280" height="1570" loading="lazy" decoding="async" alt="FAQ question page as a browser shows it"></a></figure></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>In the HTML (crawler)</th><th>After JavaScript (browser)</th></tr></thead>
+<tbody>
+<tr><td>Words in the page body</td><td>124</td><td>135</td></tr>
+<tr><td>Heading</td><td>What is a TDSP?</td><td>What is a TDSP?</td></tr>
+<tr><td>JSON-LD</td><td>Organization, WebSite</td><td>Organization, WebSite, FAQPage</td></tr>
+<tr><td>Header and footer links</td><td>0</td><td>25</td></tr>
+</tbody></table></div>
+<p><strong>A crawler gets:</strong></p>
+<ul><li>The question and the full answer: the page keeps a copy of the answer for crawlers.</li></ul>
+<p><strong>A crawler misses:</strong></p>
+<ul><li>The FAQPage JSON-LD.</li><li>The Fetch Plans sidebar, and the header and footer.</li></ul>
+
+<p><strong>AI Content Visibility Checker:</strong> citation readability <strong>56%</strong>, 210 missing words (Fair: half your content is accessible).</p><figure class="checker-shot"><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-faq-question.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: checker result for /en/faqs/what-is-a-tdsp"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-faq-question.jpg" width="1775" height="967" loading="lazy" decoding="async" alt="AI Content Visibility Checker result for /en/faqs/what-is-a-tdsp: 56% citation readability"></a><figcaption>AI Content Visibility Checker on /en/faqs/what-is-a-tdsp</figcaption></figure>
+</section>
+
+<section id="page-plans">
+<h3>Plans for a ZIP code</h3>
+<p><code>/en/plans?zip=75001</code> · Plan Cards, Plan Explorer</p>
+<div class="screenshot-pair"><figure><figcaption><strong>Crawler (the HTML, no JavaScript)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/plans-crawler.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Plans for a ZIP code as a crawler that doesn't run JavaScript gets it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/plans-crawler.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Plans for a ZIP code as a crawler that doesn't run JavaScript gets it"></a></figure><figure><figcaption><strong>Browser (JavaScript on)</strong></figcaption><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/plans-browser.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: Plans for a ZIP code as a browser shows it"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/plans-browser.jpg" width="1280" height="1600" loading="lazy" decoding="async" alt="Plans for a ZIP code as a browser shows it"></a></figure></div>
+<div class="table-scroll"><table>
+<thead><tr><th></th><th>In the HTML (crawler)</th><th>After JavaScript (browser)</th></tr></thead>
+<tbody>
+<tr><td>Words in the page body</td><td>179</td><td>555</td></tr>
+<tr><td>Heading</td><td>(none)</td><td>Electricity plans in Addison, TX</td></tr>
+<tr><td>JSON-LD</td><td>Organization, WebSite</td><td>Organization, WebSite, CollectionPage</td></tr>
+<tr><td>Header and footer links</td><td>0</td><td>25</td></tr>
+</tbody></table></div>
+<p><strong>A crawler gets:</strong></p>
+<ul><li>The sample plan cards written into the page, headed &quot;Electricity Plans for ZIP 92677&quot;, whatever ZIP is in the address.</li></ul>
+<p><strong>A crawler misses:</strong></p>
+<ul><li>The real results for the ZIP (13 plans for 75001, Addison): they come from the plans sheet in the browser.</li><li>The plans' Product and Offer JSON-LD (CollectionPage).</li></ul>
+
+<p><strong>AI Content Visibility Checker:</strong> citation readability <strong>18%</strong>, 1,482 missing words (Poor: most content is invisible to AI).</p><figure class="checker-shot"><a href="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-plans.jpg" target="_blank" rel="noopener" aria-label="Open full-size image: checker result for /en/plans?zip=75001"><img src="https://main--nrg--adobedrago.aem.live/media/docs/ai-crawlers/checker-plans.jpg" width="1754" height="971" loading="lazy" decoding="async" alt="AI Content Visibility Checker result for /en/plans?zip=75001: 18% citation readability"></a><figcaption>AI Content Visibility Checker on /en/plans?zip=75001</figcaption></figure>
+</section>
+</section>
+
+<section id="checker">
+<h2>AI Content Visibility Checker</h2>
+<p>Adobe's <strong>AI Content Visibility Checker</strong> Chrome extension (powered by Adobe LLM Optimizer) compares the AI agent's view of a page with a person's and gives a <strong>Citation Readability Score</strong>: the share of the page an LLM crawler can read.</p>
+<div class="table-scroll"><table>
+<thead><tr><th>Page</th><th>Citation readability</th><th>Missing words</th><th>Checker's verdict</th></tr></thead>
+<tbody><tr><td><a href="#page-home">/en/</a></td><td>100%</td><td>57</td><td>Perfect: AI agents can access all content</td></tr><tr><td><a href="#page-provider">/en/providers/reliant</a></td><td>83%</td><td>111</td><td>Good visibility with room for improvement</td></tr><tr><td><a href="#page-provider-es">/es/providers/reliant</a></td><td>85%</td><td>111</td><td>Good visibility with room for improvement</td></tr><tr><td><a href="#page-area">/en/areas-of-service/arlington</a></td><td>72%</td><td>229</td><td>Fair: half your content is accessible</td></tr><tr><td><a href="#page-faqs">/en/faqs</a></td><td>42%</td><td>319</td><td>Fair: half your content is accessible</td></tr><tr><td><a href="#page-faq-question">/en/faqs/what-is-a-tdsp</a></td><td>56%</td><td>210</td><td>Fair: half your content is accessible</td></tr><tr><td><a href="#page-plans">/en/plans?zip=75001</a></td><td>18%</td><td>1,482</td><td>Poor: most content is invisible to AI</td></tr></tbody></table></div>
+<p>The scores follow the same pattern as the page-by-page comparison: pages whose content is written into the page score high (the home page 100%, the provider pages 83–85%), and pages that load their content in the browser score low: the FAQs page (42%), whose answers come from FAQ entries, and the plans for a ZIP (18%), whose results come from the plans sheet. The checker was run in Chrome on the live pages on December 22, 2026; select a page above for its screenshot.</p>
+</section>
+
+<section id="findings">
+<h2>What this shows</h2>
+<ul>
+<li><strong>Authored text is readable.</strong> Headings, articles, card text and FAQ answers typed into a page are in the HTML, so AI crawlers can read and quote them.</li>
+<li><strong>The header and footer are not.</strong> Both load in the browser, so a crawler sees no menu or footer links on any page.</li>
+<li><strong>Most JSON-LD is not.</strong> Only the site-wide Organization and WebSite JSON-LD from the metadata sheet is in the HTML. FAQPage, BlogPosting, the plans' Product and Offer, and each provider's Organization are generated in the browser, which AI crawlers don't run.</li>
+<li><strong>Content loaded in the browser is not.</strong> Plan results for a ZIP, the answers behind "Most frequently asked", and the shared Fetch Plans and Popular Areas copies are invisible to crawlers.</li>
+<li><strong>Fallback copy matters.</strong> When the browser replaces a page's copy with an entry's (provider pages, FAQ question pages), crawlers read the page's own copy, so the two have to stay in step.</li>
+</ul>
+<p>If the site were to go live, the usual next steps from Adobe's guide would be: write the JSON-LD into the HTML (through the metadata sheet or at the edge), keep links and key facts in the page itself rather than only in browser-loaded content, and measure with the checker on the highest-value pages. See <a href="https://experienceleague.adobe.com/en/perspectives/make-your-aem-content-visible-to-ai-a-practitioner-guide">Make your AEM content visible to AI</a>.</p>
+</section>
+</main>
+</div>
+<footer class="guide-footer">Everything Energy · What AI crawlers see · December 22, 2026</footer>
+</body>
+</html>

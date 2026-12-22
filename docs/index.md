@@ -10,6 +10,7 @@ title: NRG Site Updates
 - [Site handoff guide](site-handoff.html): block authoring, templates, branding, Experience Workspace editing, bulk and chat-based authoring, the design system and dark mode, custom blocks, and preview and publishing.
 - [Adding a new provider](adding-a-provider.html): step-by-step guide for marketers new to DA. Covers creating the provider page, adding its plans to the plans sheet, listing it across the site and publishing.
 - [Style system](style-system.html): how styling, tokens and dark mode work.
+- [What AI crawlers see](ai-crawler-demo.html): seven pages fetched the way AI crawlers do (no JavaScript), side by side with what a browser shows, with the commands to check any page.
 
 ## Working ZIP Codes
 
