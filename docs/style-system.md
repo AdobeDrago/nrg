@@ -201,7 +201,7 @@ CSS custom properties resolve on the element where they are declared. Derived ro
 
 ## How the page loads
 
-1. `styles/styles.css` imports `brand.css`, `themes.css` and `sections.css`, in that order, before its base rules.
+1. `head.html` loads `brand.css`, `themes.css`, `sections.css`, and `styles.css` in parallel in that cascade order.
 2. In `loadEager`, `decorateTemplateAndTheme()` runs, then `decoratePageTheme()` sets `data-page-theme` on `<html>`, while the body is still hidden.
 3. `decorateMain()` decorates icons and image links, builds auto blocks, creates sections, runs `decorateSectionAuthoring()`, then decorates blocks and buttons.
 4. The first section loads before the body becomes visible. The header (with the switch) and the footer load lazily.
