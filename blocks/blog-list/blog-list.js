@@ -1,44 +1,17 @@
 import { createOptimizedPicture, readBlockConfig } from '../../scripts/aem.js';
 import {
-  t, blogsPath, formatDate, dateValue,
+  t, formatDate, loadPosts, postTopics, slugify,
 } from '../../scripts/blog.js';
 
 const DEFAULT_PAGE_SIZE = 6;
-const QUERY_INDEX = '/query-index.json';
-// Code-bus snapshot of the migrated posts (all locales); lowest priority, overridden by
-// query index rows once posts are published.
-const SEED = '/data/blog-posts.json';
 
-async function fetchSheet(url) {
-  try {
-    const resp = await fetch(url);
-    if (!resp.ok) return [];
-    const json = await resp.json();
-    return json.data || [];
-  } catch (e) {
-    return [];
-  }
-}
-
-/**
- * Posts for the current locale, newest first. Merges the code-bus seed of migrated posts
- * with the query index, which picks up new posts automatically once published.
- * @param {string} [source] optional explicit sheet / index URL (e.g. a DA sheet)
- * @returns {Promise<object[]>}
- */
-async function fetchPosts(source) {
-  const base = blogsPath();
-  const sources = source ? [source] : [SEED, QUERY_INDEX];
-  const lists = await Promise.all(sources.map(fetchSheet));
-  const posts = new Map();
-  lists.flat().forEach((row) => {
-    const path = (row.path || '').replace(/\/index$/, '/');
-    if (!path.startsWith(base) || path === base || row.template === 'blog-index') return;
-    posts.set(path, { ...posts.get(path), ...Object.fromEntries(Object.entries(row).filter(([, v]) => v !== '')), path });
-  });
-  return [...posts.values()]
-    .filter((post) => post.title)
-    .sort((a, b) => dateValue(b.date) - dateValue(a.date));
+/** Posts to list: all, or one topic's from the `category` config row or `?category=`. */
+async function fetchPosts(config) {
+  const posts = await loadPosts(config.source ? [config.source] : undefined);
+  const requested = new URLSearchParams(window.location.search).get('category');
+  const topic = slugify(requested || config.category);
+  if (!topic) return posts;
+  return posts.filter((post) => postTopics(post).some(({ slug }) => slug === topic));
 }
 
 function cleanTitle(title) {
@@ -96,7 +69,8 @@ function buildCard(post, featured = false) {
 
 /**
  * Blog listing: featured "most recent" card, grid of cards and a "Load more" button.
- * Optional config rows: `source` (sheet/index URL), `page size` (cards per load).
+ * Optional config rows: `source` (sheet/index URL), `page size` (cards per load), `category`
+ * (topic slug or name; `?category=` in the URL takes precedence).
  * @param {Element} block
  */
 export default async function decorate(block) {
@@ -104,7 +78,7 @@ export default async function decorate(block) {
   const pageSize = parseInt(config['page-size'], 10) || DEFAULT_PAGE_SIZE;
   block.textContent = '';
 
-  const posts = await fetchPosts(config.source);
+  const posts = await fetchPosts(config);
   if (!posts.length) return;
 
   const label = document.createElement('p');
